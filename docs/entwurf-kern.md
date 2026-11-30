@@ -1,14 +1,14 @@
 # Entwurf – Watten-Kern und Schnittstellen (W2)
 
-Stand: 30.11.2026, Paket W2. Noch kein Code; dieses Dokument legt fest, wie W3–W11 den Kern, das
+Stand: 30.11.2026, Paket W2, **von Lukas abgenommen** (F1–F12 wie empfohlen). Noch kein Code; dieses Dokument legt fest, wie W3–W11 den Kern, das
 Netz, die Bots und den Tisch auf Watten umstellen. Grundlage: [REGELN.md](REGELN.md) (verbindlich,
 Annahmen A1–A21 bestätigt), [ARBEITSPAKETE.md](ARBEITSPAKETE.md) (Grundsatz „nah am Schafkopf
 bleiben“, Entscheidungen von Lukas) und der heutige Code (Schafkopf-Stand, beschrieben in
 [ARCHITEKTUR.md](ARCHITEKTUR.md)).
 
 Entscheidungen mit echten Alternativen stehen im Text mit Empfehlung und am Ende gesammelt als
-[Fragen an Lukas](#13-fragen-an-lukas) (F1–F12). Bis Lukas sie beantwortet hat, gilt die
-Empfehlung als Arbeitsstand.
+[Fragen an Lukas](#13-fragen-an-lukas) (F1–F12). Lukas hat am 30.11.2026 alle Empfehlungen
+übernommen; wo im Text „Empfehlung“ steht, ist das jetzt die Entscheidung.
 
 ## Inhalt
 
@@ -727,8 +727,8 @@ dem Kern. Beim Umschalten:
 Die Dateien bleiben unverändert liegen. W16 baut den Tutor auf die Watten-Bots um und nimmt die
 Ausschlüsse zurück.
 
-**Abweichung von ARBEITSPAKETE:** Dort klemmt W3 den Tutor ab. Mit dem Parallelbau (F1) bricht
-vor dem Umschalten nichts; der Tutor kann bis W7 am Schafkopf-Tisch weiterlaufen.
+Mit dem Parallelbau (F1) bricht vor dem Umschalten nichts; der Tutor läuft bis W7 am
+Schafkopf-Tisch weiter (ursprünglich sollte W3 ihn abklemmen; mit F6 geändert).
 
 ## 11. Folgen für `apps/web`
 
@@ -751,10 +751,11 @@ darf nach der Rangfolge sortiert werden (aus seiner eigenen Sicht).
 
 ## 12. Schnitt der Umsetzung und Risiken
 
-### 12.1 Vorschlag (F6)
+### 12.1 Neuer Schnitt (F6, entschieden)
 
-Die Pakete in ARBEITSPAKETE.md bleiben bis zu Lukas' Antwort unverändert; dies ist nur der
-Vorschlag.
+Lukas hat den Schnitt übernommen; ARBEITSPAKETE.md ist darauf umgestellt, dazu das Paket W2b
+(Host-Funktionen im Schafkopf-Repo, F2). Die Tabelle zeigt die Änderungen gegenüber dem alten
+Schnitt.
 
 | Paket                              | Inhalt (Änderung gegenüber heute fett)                                                                                                                                                                                                            | braucht |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
@@ -799,40 +800,43 @@ Modelle: W5a, W5b, W7 Opus; W3 Sonnet geht, weil der Entwurf die Typen festlegt.
 
 ## 13. Fragen an Lukas
 
+**Lukas hat am 30.11.2026 alle zwölf Empfehlungen übernommen** („Ja, übernehmen“). Die Antworten
+unten sind damit verbindlich wie der übrige Entwurf.
+
 1. **F1 – Parallelbau:** Watten-Kern in `packages/core/src/watten/` neben dem Schafkopf-Kern
    bauen und in W7 auf einen Schlag umschalten (App bleibt bis dahin Schafkopf und lauffähig) –
-   oder an Ort und Stelle umbauen (App ab W3 kaputt bis W8)? **Empfehlung: Parallelbau.**
+   oder an Ort und Stelle umbauen (App ab W3 kaputt bis W8)? **Entschieden: Parallelbau.**
 2. **F2 – Host-Schnittstelle zuerst im Schafkopf:** Die vier Funktionen (`parseAction`,
    `pendingSeats`, `fallbackAction`, `holdsBotWindow`) und `HostErrorCode = … | RuleError` zuerst
    im Schafkopf-Repo einziehen und herübermergen, damit `host.ts` in beiden Repos gleich bleibt?
-   **Empfehlung: ja**, als kleines eigenes Paket im Schafkopf.
+   **Entschieden: ja**, als kleines eigenes Paket im Schafkopf.
 3. **F3 – Menschen vor Bots beim Antworten:** Ist bei einem Gebot ein Mensch im gefragten Team,
-   antwortet sein Bot-Partner nicht von selbst (sonst käme der Bot immer zuerst). **Empfehlung:
+   antwortet sein Bot-Partner nicht von selbst (sonst käme der Bot immer zuerst). **Entschieden:
    ja.**
 4. **F4 – „Halten und erhöhen“ in einem Zug:** `respond` mit `raise: true`, damit zwischen Halten
-   und Gegengebot keine Karte fallen kann. **Empfehlung: ja** (in der Oberfläche als dritter Knopf
+   und Gegengebot keine Karte fallen kann. **Entschieden: ja** (in der Oberfläche als dritter Knopf
    „Halten und bieten“).
 5. **F5 – Schafkopf-Bots beim Umschalten löschen** (sie liegen im Upstream; der Tutor bleibt
    eingefroren und kompiliert bis W16 nicht mit) – oder zusammen mit dem Tutor einfrieren?
-   **Empfehlung: löschen.**
+   **Entschieden: löschen.**
 6. **F6 – Neuer Schnitt:** W3 Gerüst mit Typen; W5 geteilt in W5a (Ansage, Stich) und W5b
    (Bieten, Partie); W7 als „Umschalten“ samt Prüftisch, Tutor-Abklemmen erst dort; W6 nur
-   Südtiroler Optionen, bayerische mit W4; W4 nach W8. **Empfehlung: so übernehmen**; dann
+   Südtiroler Optionen, bayerische mit W4; W4 nach W8. **Entschieden: so übernehmen**; dann
    passe ich ARBEITSPAKETE.md an.
 7. **F7 – Nach dem Partieende:** Am selben Tisch beginnt automatisch eine neue Partie mit 0:0,
-   der Geber wandert weiter, die Partien des Abends stehen in einer Strichliste. **Empfehlung:
+   der Geber wandert weiter, die Partien des Abends stehen in einer Strichliste. **Entschieden:
    ja.** (Geld je Partie gibt es nicht; wäre Backlog.)
 8. **F8 – Gespielte Stiche:** Ein fertiger Stich bleibt nur sichtbar, bis die nächste Karte fällt
    (Ausnahme: offener erster Stich im Blindwatten); den Dialog „Letzter Stich“ gibt es nicht mehr
-   (REGELN 3.4). Nach der Runde zeigt „So wurde gespielt“ alle Stiche. **Empfehlung: ja.**
+   (REGELN 3.4). Nach der Runde zeigt „So wurde gespielt“ alle Stiche. **Entschieden: ja.**
 9. **F9 – Zuschauer im Blindwatten** sehen Schlag und Trumpf nicht (wie blinde Spieler), bis die
-   Runde vorbei ist. **Empfehlung: ja** (sonst kann ein Zuschauer einem Blinden einsagen).
+   Runde vorbei ist. **Entschieden: ja** (sonst kann ein Zuschauer einem Blinden einsagen).
 10. **F10 – Bietfenster für Menschen:** Kein zusätzliches Warten der Bots wie beim Kontra-Fenster;
     `botDelayMs` reicht. Nachschärfen über `holdsBotWindow`, falls es sich in der Probe hektisch
-    anfühlt. **Empfehlung: zunächst kein Fenster.**
+    anfühlt. **Entschieden: zunächst kein Fenster.**
 11. **F11 – Schönere und Schlagtausch öffentlich:** Dass ein Ansager Schönere oder Schlagtausch
-    verlangt und wie der andere antwortet, sehen alle (am Tisch hört man es auch). **Empfehlung:
+    verlangt und wie der andere antwortet, sehen alle (am Tisch hört man es auch). **Entschieden:
     ja.**
 12. **F12 – Flaches `RuleSet`:** alle Optionen beider Varianten auf einer Ebene (wie in REGELN 6),
     die der anderen Variante wirkungslos und beim Variantenwechsel auf Standard zurückgesetzt –
-    statt je Variante ein Unterobjekt. **Empfehlung: flach.**
+    statt je Variante ein Unterobjekt. **Entschieden: flach.**

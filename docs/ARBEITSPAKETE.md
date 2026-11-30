@@ -31,29 +31,37 @@ gemergt statt geteilt werden.
 
 ## Reihenfolge
 
-| Stufe  | Ziel                            | Pakete         |
-| ------ | ------------------------------- | -------------- |
-| 0      | Grundlage                       | W0, W1, W2     |
-| 1      | Regeln im Kern                  | W3, W4, W5, W6 |
-| 2      | Spielbar mit Freunden           | W7, W8, W9     |
-| 3      | Bots                            | W10, W11       |
-| 4      | Veröffentlichen und Feinschliff | W12, W13       |
-| später | Ausbau (Backlog)                | W14–W17        |
+Schnitt seit dem W2-Entwurf (Entscheidung F6, siehe [entwurf-kern.md](entwurf-kern.md), Abschnitt
+12): Der Watten-Kern entsteht **parallel** in `packages/core/src/watten/`, die App bleibt bis zum
+Umschalten (W7) Schafkopf und lauffähig. Südtiroler Watten zuerst, bayerisch nach dem ersten
+spielbaren Tisch.
 
-Abhängigkeiten: W0 und W1 parallel; W1 → W2 → W3 → W5 → W4 (Südtiroler zuerst; parallel möglich, berühren aber
-dieselbe Rangfolge – besser nacheinander) → W6. W7 braucht W2 und W5. W8 braucht W7. W9 braucht W6.
-W10 braucht W4/W5, W11 braucht W10. W12 nach W8.
+| Stufe  | Ziel                             | Pakete          |
+| ------ | -------------------------------- | --------------- |
+| 0      | Grundlage                        | W0, W1, W2, W2b |
+| 1      | Südtiroler Kern (parallel)       | W3, W5a, W5b    |
+| 2      | Spielbar mit Freunden (Südtirol) | W7, W8, W6      |
+| 3      | Bayerisch                        | W4, W9          |
+| 4      | Bots                             | W10, W11        |
+| 5      | Veröffentlichen und Feinschliff  | W12, W13        |
+| später | Ausbau (Backlog)                 | W14–W17         |
+
+Abhängigkeiten: W0 und W1 parallel; W1 → W2 → W3 → W5a → W5b → W7 → W8. W2b läuft im
+Schafkopf-Repo parallel zu W3–W5b und wird vor W7 hereingemergt (fehlt es dann, macht W7 die
+Host-Umstellung selbst). W6 braucht W7 (besser nach W8, beide berühren die Lobby). W4 braucht W5b
+und kommt nach W8. W9 braucht W4 und W8. W10 braucht W7 (Südtirol zuerst, bayerisch nach W4), W11
+braucht W10. W12 nach W8.
 
 ## Welches Modell für welches Paket
 
 Wie im Schafkopf: **Opus ist der Standard**, Fable nur für den Entwurf mit Wirkung aufs Ganze,
-Sonnet für klar beschriebene Umsetzung.
+Sonnet für klar beschriebene Umsetzung. W2 lief auf Lukas' Wunsch mit Opus.
 
-| Modell | Pakete                           |
-| ------ | -------------------------------- |
-| Fable  | –                                |
-| Opus   | W1, W2, W4, W5, W7, W8, W10, W11 |
-| Sonnet | W0, W3, W6, W9, W12, W13         |
+| Modell | Pakete                                 |
+| ------ | -------------------------------------- |
+| Fable  | –                                      |
+| Opus   | W1, W2, W4, W5a, W5b, W7, W8, W10, W11 |
+| Sonnet | W0, W2b, W3, W6, W9, W12, W13          |
 
 ---
 
@@ -65,11 +73,11 @@ Sonnet für klar beschriebene Umsetzung.
   Startbildschirm-Texte in `apps/web/src/i18n/de.ts`), Schafkopf-Doku, die nicht mehr gilt
   (Faustregel-PDF samt `docs/faustregeln/`, `entwurf-sonderspiele.md`), entfernen. **Der Tutor
   bleibt** (`packages/tutor`, `docs/STRATEGIEN.md`, Trainer am Tisch): Er wird in W16 auf Watten
-  umgebaut. Sobald der Kern auf Watten umgestellt wird (W3), wird er vom Tisch abgeklemmt und aus
-  Typprüfung und Tests genommen, aber nicht gelöscht. Deploy nach GitHub Pages vorbereiten: Der Job läuft erst, wenn die
-  Repo-Variable `PAGES` auf `true` steht (Pages braucht ein öffentliches Repo oder GitHub Pro).
-  Abschnitt „Upstream mergen“ in `CLAUDE.md` mit den Regeln oben.
-- **Nicht:** Spiellogik anfassen – der Kern bleibt bis W3 Schafkopf, die App bleibt lauffähig.
+  umgebaut. Sobald der Kern auf Watten umgeschaltet wird (W7), wird er vom Tisch abgeklemmt und aus
+  Typprüfung und Tests genommen, aber nicht gelöscht. Deploy nach GitHub Pages vorbereiten: Der Job
+  läuft erst, wenn die Repo-Variable `PAGES` auf `true` steht (Pages braucht ein öffentliches Repo
+  oder GitHub Pro). Abschnitt „Upstream mergen“ in `CLAUDE.md` mit den Regeln oben.
+- **Nicht:** Spiellogik anfassen – der Kern bleibt Schafkopf, die App bleibt lauffähig.
 - **Abnahme:** App startet als „Watten“ (noch mit Schafkopf-Tisch), `check`, `build`, `e2e` grün;
   `git merge upstream/main` einer Probeänderung in `packages/net` geht ohne Konflikt.
 
@@ -105,71 +113,129 @@ Sonnet für klar beschriebene Umsetzung.
 - **Stand (30.11.2026):** Entwurf in [entwurf-kern.md](entwurf-kern.md): Watten-Kern parallel in
   `packages/core/src/watten/`, Umschalten auf einen Schlag; ein Mechanismus „Rückfrage“ für Gebot,
   Vier, Schönere, Schlagtausch und Behalten; `legalActions` je Sitz auch außerhalb der Reihe; vier
-  Kern-Funktionen für den Host statt Schafkopf-Wissen in `host.ts`; Sichten fürs Blindwatten. Der
-  Entwurf schlägt einen anderen Schnitt von W3–W9 vor (dort Abschnitt 12, noch nicht hier
-  eingetragen). **Wartet auf Lukas:** Fragen F1–F12 am Ende des Entwurfs.
+  Kern-Funktionen für den Host statt Schafkopf-Wissen in `host.ts`; Sichten fürs Blindwatten.
+  Lukas hat alle Empfehlungen F1–F12 übernommen, der neue Schnitt (F6) steht in diesem Dokument.
+  **Abgeschlossen.**
 
-## Stufe 1 – Regeln im Kern
+### W2b · Host-Funktionen im Schafkopf-Repo
 
-### W3 · Kartenmodell mit Weli
+- **Umfang:** Im Repo `dorfbub/schafkopf` (nicht hier; Entscheidung F2): Das Spielspezifische aus
+  `packages/net/src/host.ts` hinter vier Kern-Funktionen ziehen – `parseAction` (Form einer Aktion,
+  ersetzt `isWellFormed*` und die Bereinigung in `cleanAction`), `pendingSeats` (heute `[turn]`),
+  `fallbackAction` (Notfallzug, heute nach Phase) und `holdsBotWindow` (heute `canDouble`).
+  `driveBots` plant für jeden Sitz aus `pendingSeats`, jede Zustandsänderung plant neu; sind
+  mehrere Sitze gefragt und ist ein Mensch darunter, warten Bots (F3, im Schafkopf noch ohne
+  Wirkung). `kontraWindowMs` heißt allgemein `botWindowMs` (auch der E2E-Schalter).
+  `HostErrorCode` = Netz-Fehler | `RuleError` aus dem Kern. Siehe Entwurf, Abschnitte 9.1 und 9.2.
+- **Nicht:** Verhalten des Schafkopfs ändern; Protokoll bleibt (nur Typen).
+- **Abnahme:** im Schafkopf `check`, `build`, `e2e` grün, Netz-Tests unverändert; danach hier
+  `git merge upstream/main` ohne Konflikt in `packages/net`. W7 ersetzt die Schafkopf-Fassungen der
+  vier Funktionen durch die Watten-Fassungen gleichen Namens (`watten/game.ts`, aus W5b).
 
-- **Umfang:** Rang `6` und die Weli (Schellen-6) im Kartenmodell; Blatt je Variante (bayerisch 32,
-  Südtiroler 33 Karten). Augenzählung des Schafkopfs entfällt. Den Tutor (`packages/tutor`) vom
-  Tisch abklemmen und aus Typprüfung und Tests nehmen, nicht löschen (W16 baut ihn um). Kartenbild: Das Salzburger Set hat
-  die Weli schon (U9 im Schafkopf), das bayerische nicht – solange zeigt die Lobby für Südtiroler
-  Watten nur Sets mit Weli an (siehe W13).
-- **Abnahme:** Tests für Blatt, Kennungen und Mischen beider Varianten.
+## Stufe 1 – Südtiroler Kern (parallel)
 
-### W4 · Kern bayerisch
+Alles in `packages/core/src/watten/`, erreichbar über `@schafkopf/core/watten`, Tests in
+`packages/core/test/watten/`. Schafkopf-Kern, Bots, Tutor und App bleiben bis W7 unverändert.
 
-- **Umfang:** nach W1/W2: Kritische (Maxi, Belli, Spitz), Hauptschlag, Blinde (gleichrangig, der
-  zuerst gespielte gewinnt), Trumpf, Farbe; keine Bedienpflicht außer „Trumpf oder Kritisch“ beim
-  Hauptschlag im ersten Stich; Abheben mit Behalten eines Kritischen; Gehen/Schauen;
-  gespannt; Spielziel.
-- **Abnahme:** Rangfolge und Zugebepflicht mit Tabellen-Tests aus REGELN.md; ganze Spiele per Seed
-  bis zum Spielende ohne Fehler.
+### W3 · Kartenmodell und Gerüst
 
-### W5 · Kern Südtiroler
+- **Umfang:** nach dem Entwurf (Abschnitte 2–5): Karten mit Rang `6` und der Weli (`S6`),
+  natürliche Reihenfolge `A K O U 10 9 8 7 6`, Blatt je Variante (bayerisch 32, Südtiroler 33
+  Karten), keine Augen. `RuleSet` flach mit `variant` und allen Optionen aus REGELN 6 samt
+  Standardwerten je Variante (`defaultRules`), `parseRuleOptions`, `withRuleOptions`. Die Typen aus
+  dem Entwurf (`HandState`, `PlayerAction`, `Question`, `HandView`, `TableState` …), `dealHand` mit
+  Abhebekarte und Geben 3 + 2, Gerüst für `HandLog`/`replay`. Eintrag `./watten` in `exports` von
+  `packages/core/package.json`. In `CLAUDE.md` ein Hinweis auf die zwei Kerne bis W7.
+- **Nicht:** Tutor abklemmen (erst W7), Schafkopf-Code ändern.
+- **Abnahme:** Tests für Blatt, Kennungen, Mischen, Geben und Abhebekarte beider Varianten;
+  `parseRuleOptions` mit gültigen und kaputten Eingaben.
 
-- **Umfang:** Guate, Rechter, weitere Schläge, Trumpf, Farbe; Weli (Schlag Weli ohne Rechten und
-  Guate; Weli als kleinster Trumpf, Zugeben beim Ausspielen); Zugeben bei Trumpf (nicht auf Rechten
-  und Guaten); verdeckte Ansage; erster Stich bleibt offen liegen; Bieten; gestrichen und „es gehen
-  die Vier“; Schönere und Schlagtausch.
-- **Abnahme:** wie W4.
+### W5a · Südtirol: Ansage und Stich
 
-### W6 · Optionen am Tisch
+- **Umfang:** Rangfolge mit Guate, Rechtem, weiteren Schlägen, Trumpf, Farbe; Weli in allen
+  Rollen (Schlag, kleinster Trumpf, Schellen); Zugeben bei Trumpf nur für Wissende (nicht auf
+  Rechten und Guaten); verdeckte Ansage mit den Sichten nach Entwurf 7 (Schlag und Trumpf nur bei
+  den Ansagern, Abhebekarte nur beim Abheber, Hände der Blinden erst nach der Ansage); erster Stich
+  bleibt offen; Schönere und Schlagtausch als Rückfrage; Rundenende bei drei Stichen,
+  `HandResult`. Registry `VARIANTS` mit dem Eintrag `suedtirol`.
+- **Abnahme:** Tabellen-Tests R1–R28 und Z1–Z22 aus REGELN 7; Test „Sicht eines Blinden gleich bis
+  auf Schlag und Trumpf“; Runden per Seed bis zum Ende ohne Fehler (noch ohne Bieten).
 
-- **Umfang:** alle Optionen aus W1 im `RuleSet`, vom Host geprüft, in Lobby-Sicht und Regel-Tafel:
-  Spielziel, offen/blind, Schönere, Schlagtausch/Schlagwechsel, Guate auf Weli, Weli immer kleinster
-  Trumpf, Ablehnen der Vier (2 oder 3 Punkte), Maschine, Kritische im Südtiroler Spiel.
-- **Abnahme:** jede Option mit Test; Protokollversion erhöht.
+### W5b · Südtirol: Bieten und Partie
 
-## Stufe 2 – Spielbar mit Freunden
+- **Umfang:** Rückfragen nach Entwurf 6: Bieten jederzeit, halten/gehen (erste Antwort im Team
+  gilt), „halten und erhöhen“ als ein Zug (F4), `bidOnlyOnTurn`; gestrichen und „es gehen die
+  Vier“ als Gebot ohne Bieter (`gestrichenBid`, `gestrichenMinLead`, `gestrichenDeclinePoints`).
+  Tisch mit Partie (`table.ts`, `match.ts`): Spielstand je Team bis zum Spielziel, neue Partie mit
+  0:0 nach dem Partieende (F7), `HandLog`/`replay`, Zusammenfassungen. Spielschnittstelle
+  `watten/game.ts` (`parseAction`, `pendingSeats`, `fallbackAction`, `holdsBotWindow`).
+- **Abnahme:** Tabellen-Tests P1–P19, P21, P22; Gleichzeitigkeit im Kern (Karte bei offener Frage,
+  zweite Antwort, zweites Gebot); ganze Partien per Seed mit zufälligen erlaubten Aktionen samt
+  Bieten, `replay` ergibt denselben Zustand.
 
-### W7 · Netz auf Watten umstellen
+## Stufe 2 – Spielbar mit Freunden (Südtirol)
 
-- **Umfang:** `packages/net` auf die neuen Sichten und Aktionen (Ansage, Bieten, Halten/Gehen,
-  Karte); Host prüft alles; Speicherstand und Wiederverbinden; Vertreten durch Bots.
-- **Abnahme:** Netz-Tests mit `createLoopbackPair`; Bieten während eines laufenden Stichs; Neuladen
-  des Gastgebers mitten im Bieten.
+### W7 · Umschalten auf Watten
+
+- **Umfang:** nach dem Entwurf (Abschnitte 2.1, 9, 10, 12.1): `packages/core/src/index.ts` auf
+  `rng` und `watten` umstellen; Schafkopf-Kern löschen; **Schafkopf-Bots löschen** (F5; sie liegen
+  im Upstream) und einen Watten-Zufallsbot schreiben, den alle drei Stärken liefern, bis W10/W11
+  da sind. **Tutor abklemmen**, nicht löschen: `packages/tutor`, `apps/web/src/tutor` und
+  `ui/table/Tutor.tsx` aus Typprüfung, Tests und Lint nehmen, `e2e/trainer.spec.ts` ignorieren,
+  der Tisch importiert nichts mehr daraus. `packages/net`: Watten-Fassungen der Host-Funktionen
+  (aus W2b; fehlt W2b, die Umstellung hier), `PROTOCOL_VERSION` 20, `HOST_SNAPSHOT_VERSION` 19 mit
+  `isPlausibleTable` aus dem Kern. In `apps/web` ein schlichter **Prüftisch** (Knöpfe aus
+  `legalActions`, Hand, Stich, Spielstand), damit die App bis W8 spielbar bleibt.
+- **Abnahme:** Netz-Tests mit `createLoopbackPair`: Bieten während eines laufenden Stichs, Gebot
+  zwischen zwei Karten, Doppelantwort, Bot-Partner wartet auf den Menschen, Vertretung antwortet,
+  Neuladen des Gastgebers mitten im Bieten; „Allein gegen Bots“ am Prüftisch bis zum Partieende;
+  `check`, `build`, `e2e` grün.
 
 ### W8 · Watten-Tisch
 
-- **Umfang:** Oberfläche für vier Spieler in zwei Teams: Ansage von Schlag und Trumpf (verdeckt beim
-  Blindwatten), Bieten-Knopf jederzeit, Halten/Gehen-Abfrage, offener erster Stich, Strichliste mit
-  Spielstand und „gespannt/gestrichen“. Kritische und Weli erkennbar machen, ohne die Karte zu
-  verändern. Gestaltung aus dem Schafkopf (Filz, Messing) übernehmen.
-- **Abnahme:** in zwei Tabs eine Runde bis zum Spielende spielbar; Handy hoch und quer; `e2e`
+- **Umfang:** auf dem Prüftisch aufbauend: Oberfläche für vier Spieler in zwei Teams: Ansage von
+  Schlag und Trumpf (verdeckt beim Blindwatten), Schönere/Schlagtausch, Bieten-Knopf jederzeit,
+  Frage-Leiste (halten/gehen, halten und bieten, ja/nein), offener erster Stich, kein Dialog
+  „Letzter Stich“ (F8), Strichliste mit Spielstand, „gestrichen“ und den Partien des Abends.
+  Kritische und Weli erkennbar machen, ohne die Karte zu verändern – nur für Wissende. Lobby:
+  Spielziel; Variante zunächst nur Südtirol; für Südtirol nur Kartensets mit Weli (das Salzburger
+  Set hat sie, das bayerische nicht, siehe W13). Gestaltung aus dem Schafkopf (Filz, Messing)
+  übernehmen.
+- **Abnahme:** in zwei Tabs eine Partie bis zum Ende spielbar; Handy hoch und quer; `e2e`
   angepasst.
+
+### W6 · Optionen Südtirol am Tisch
+
+- **Umfang:** die Südtiroler Optionen aus REGELN 6 im `RuleSet`, vom Host geprüft, in Lobby und
+  Regel-Tafel: `bidOnlyOnTurn`, `schoenere`, `schlagtausch`, `dealerSeesStock`, `zugebenAufGuaten`,
+  `weliAlwaysTrump`, `weliGuate`, `guateZuSchellenAss`, `ersterStichOffen`, `gestrichenBid`,
+  `gestrichenMinLead`, `gestrichenDeclinePoints`, `allowNichts` (samt Kern-Logik). Offenes Watten
+  und Kritische im Südtiroler Spiel kommen erst mit W15; die bayerischen Optionen mit W4.
+- **Abnahme:** jede Option mit Test im Kern und in der Lobby; Protokollversion erhöht.
+
+## Stufe 3 – Bayerisch
+
+### W4 · Kern bayerisch
+
+- **Umfang:** als Eintrag `bayerisch` in `VARIANTS`, ohne den Südtiroler Code umzubauen:
+  Kritische (Maxi, Belli, Spitz), Hauptschlag, weitere Schläge (gleichrangig, der zuerst gespielte
+  gewinnt), Trumpf, Farbe; keine Bedienpflicht außer „Trumpf oder Kritisch“ beim Hauptschlag im
+  ersten Stich; Abheben mit Behalten eines Kritischen (Rückfrage `behalten`); Gehen/Schauen;
+  gespannt mit automatischer Drei. Dazu die bayerischen Optionen im `RuleSet`, in Lobby und
+  Regel-Tafel: `abhebenKritische`, `trumpfOderKritischOnlyFirstTrick`,
+  `trumpfOderKritischPartner`, `maschine`; Schönere und Schlagwechsel mit Standard aus.
+- **Abnahme:** Tabellen-Tests B1–B13, T1–T14, P20 aus REGELN 7; ganze Partien per Seed bis zum
+  Ende ohne Fehler; jede bayerische Option mit Test.
 
 ### W9 · Lobby: Variante und Kartenset
 
 - **Umfang:** Beim Eröffnen Variante wählen (bayerisch / Südtiroler); Kartenset vorbelegt
   (bayerisch → bayerisches Blatt, Südtiroler → Salzburger), aber änderbar, soweit das Set alle
-  nötigen Karten hat. Optionen aus W6 in der Lobby.
+  nötigen Karten hat. Die Optionen der gewählten Variante (W6, W4) in der Lobby; beim Wechsel der
+  Variante gehen die Optionen der anderen auf ihren Standard zurück.
 - **Abnahme:** Wahl reist mit Sicht, Protokoll und Speicherstand.
 
-## Stufe 3 – Bots
+## Stufe 4 – Bots
 
 ### W10 · Bot „Normal“
 
@@ -185,7 +251,7 @@ Sonnet für klar beschriebene Umsetzung.
   Maßen; Gewichtung nach Ansage und Bieten.
 - **Abnahme:** gepaart signifikant besser als „Normal“; Entscheidung im Browser unter 300 ms.
 
-## Stufe 4 – Veröffentlichen und Feinschliff
+## Stufe 5 – Veröffentlichen und Feinschliff
 
 ### W12 · Veröffentlichung
 
@@ -216,3 +282,5 @@ Sonnet für klar beschriebene Umsetzung.
 4. **Bieten jederzeit**, nicht nur wenn man am Zug ist.
 5. **Kritische im Südtiroler Spiel erst später** (W15).
 6. **Repo öffentlich**, sobald es spielbar ist (W12).
+7. **W2-Entwurf abgenommen:** alle Empfehlungen F1–F12 aus [entwurf-kern.md](entwurf-kern.md)
+   übernommen, darunter der neue Schnitt (W2b, W5a/W5b, W7 als Umschalten, W4 nach W8).
