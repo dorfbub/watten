@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createRandomBot } from '@schafkopf/bots';
-import { replay } from '@schafkopf/core';
+import { pendingSeats, replay } from '@schafkopf/core';
 import {
   ClientSession,
   DEFAULT_STAND_IN_DELAY_MS,
@@ -8,6 +8,7 @@ import {
   createLoopbackPair,
   parseHostSnapshot,
 } from '../src';
+import { firstAction } from './helpers';
 
 const BOT_DELAY = 800;
 
@@ -61,16 +62,14 @@ describe('Spielprotokoll im Netz', () => {
       for (let step = 0; step < 400; step++) {
         const hand = host.getTable().hand!;
         if (hand.phase === 'finished') break;
-        if (game % 3 === 0 && !dropped && hand.bids.length >= 2) {
+        if (game % 3 === 0 && !dropped && hand.phase === 'playing') {
           bene.close();
           dropped = true;
         }
-        const own = hand.turn === 0 ? anna : hand.turn === 1 && !dropped ? bene : null;
-        if (own) {
-          const view = own.getSnapshot().view!.hand!;
-          if (view.phase === 'bidding') own.bid(view.legalCalls.at(-1)!);
-          else own.play(view.legalCards[0]!);
-        } else advance(DEFAULT_STAND_IN_DELAY_MS + BOT_DELAY);
+        const pending = pendingSeats(hand);
+        const own = pending.includes(0) ? anna : pending.includes(1) && !dropped ? bene : null;
+        if (own) own.act(firstAction(own.getSnapshot().view!.hand!));
+        else advance(DEFAULT_STAND_IN_DELAY_MS + BOT_DELAY);
       }
       const table = host.getTable();
       expect(table.hand!.phase).toBe('finished');
@@ -81,18 +80,15 @@ describe('Spielprotokoll im Netz', () => {
     }
   });
 
-  it('Mitspieler bekommen den Verlauf erst nach Spielende, ohne Karten', () => {
+  it('Mitspieler bekommen den Verlauf erst nach dem Rundenende, ohne Karten', () => {
     const { host, join, advance } = setup();
     const anna = join('Anna');
     host.start();
     expect(anna.getSnapshot().view!.history).toEqual([]);
     for (let step = 0; step < 400 && host.getTable().hand!.phase !== 'finished'; step++) {
       const hand = host.getTable().hand!;
-      if (hand.turn === 0) {
-        const v = anna.getSnapshot().view!.hand!;
-        if (v.phase === 'bidding') anna.bid(v.legalCalls[0]!);
-        else anna.play(v.legalCards[0]!);
-      } else advance(DEFAULT_STAND_IN_DELAY_MS + BOT_DELAY);
+      if (pendingSeats(hand).includes(0)) anna.act(firstAction(anna.getSnapshot().view!.hand!));
+      else advance(DEFAULT_STAND_IN_DELAY_MS + BOT_DELAY);
       if (host.getTable().hand!.phase !== 'finished') {
         expect(anna.getSnapshot().view!.history).toEqual([]);
         expect(JSON.stringify(anna.getSnapshot().view)).not.toContain('"actions"');
@@ -100,28 +96,26 @@ describe('Spielprotokoll im Netz', () => {
     }
     const history = anna.getSnapshot().view!.history;
     expect(history).toHaveLength(1);
-    expect(history[0]).toMatchObject({ handNo: 1, result: { payments: expect.any(Array) } });
-    expect(JSON.stringify(history)).not.toMatch(/"[EGHS]-?[AKOUXZ789]/);
+    expect(history[0]).toMatchObject({ handNo: 1, result: { winner: expect.any(Number) } });
+    expect(JSON.stringify(history)).not.toMatch(/"[EGHS](A|K|O|U|10|9|8|7|6)"/);
   });
 
-  it('Nach Spielende schickt der Host allen die Stiche, während des Spiels nie', () => {
+  it('Nach dem Rundenende schickt der Host allen die Stiche, während der Runde nie', () => {
     const { host, join, advance } = setup();
     const anna = join('Anna');
     host.start();
     for (let game = 1; game <= 5; game++) {
       for (let step = 0; step < 400 && host.getTable().hand!.phase !== 'finished'; step++) {
         const hand = host.getTable().hand!;
-        if (hand.turn === 0) {
-          const v = anna.getSnapshot().view!.hand!;
-          if (v.phase === 'bidding') anna.bid(v.legalCalls.at(-1)!);
-          else anna.play(v.legalCards[0]!);
-        } else advance(DEFAULT_STAND_IN_DELAY_MS + BOT_DELAY);
+        if (pendingSeats(hand).includes(0)) anna.act(firstAction(anna.getSnapshot().view!.hand!));
+        else advance(DEFAULT_STAND_IN_DELAY_MS + BOT_DELAY);
         if (host.getTable().hand!.phase !== 'finished')
           expect(anna.getSnapshot().view!.hand!.tricks).toBeNull();
       }
       const tricks = anna.getSnapshot().view!.hand!.tricks;
       expect(tricks).toEqual(host.getTable().hand!.tricks);
-      if (host.getTable().hand!.contract) expect(tricks).toHaveLength(8);
+      const result = host.getTable().hand!.result!;
+      if (result.reason === 'stiche') expect(Math.max(...result.tricks)).toBe(3);
       host.nextHand();
       expect(anna.getSnapshot().view!.hand!.tricks).toBeNull();
     }
@@ -133,10 +127,8 @@ describe('Spielprotokoll im Netz', () => {
     host.start();
     for (let g = 0; g < 3; g++) {
       for (let step = 0; step < 400 && host.getTable().hand!.phase !== 'finished'; step++) {
-        if (host.getTable().hand!.turn === 0) {
-          const v = anna.getSnapshot().view!.hand!;
-          if (v.phase === 'bidding') anna.bid(v.legalCalls[0]!);
-          else anna.play(v.legalCards[0]!);
+        if (pendingSeats(host.getTable().hand!).includes(0)) {
+          anna.act(firstAction(anna.getSnapshot().view!.hand!));
         } else advance(BOT_DELAY);
       }
       if (g < 2) host.nextHand();

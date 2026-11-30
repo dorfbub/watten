@@ -33,7 +33,11 @@ import type { PlayerAction, RuleError, Seat, TableView } from '@schafkopf/core';
  * `LobbyInfo.requireApproval`.
  */
 /** 19: Mehrere Kartensets (U9): `RuleSet.cardSet`. */
-export const PROTOCOL_VERSION = 19;
+/**
+ * 20: Watten (W7): neuer Kern – Aktionen `schlag`, `trumpf`, `schoenere`, `schlagtausch`,
+ * `bieten`, `respond`, `play`; Sichten mit Rückfrage, Gebot und Partie; Watten-`RuleSet`.
+ */
+export const PROTOCOL_VERSION = 20;
 
 export type ClientMessage =
   | {
@@ -57,7 +61,7 @@ export type HostErrorCode =
   | 'seat_taken'
   /** Der Gastgeber hat den Beitritt noch nicht zugelassen (oder ihn abgewiesen). */
   | 'not_admitted'
-  /** Der Kern lehnt die Aktion ab (auch `wrong_phase` für Platzwahl im laufenden Spiel). */
+  /** Der Kern lehnt die Aktion ab (auch `wrong_phase` für Platzwahl in der laufenden Runde). */
   | RuleError;
 
 /** Was die Lobby über die Sicht hinaus braucht: Zuschauer und Beitrittsregel. */

@@ -12,7 +12,7 @@ import {
   TABLE_TEXT,
   contractLabel,
   plainMoney,
-} from '../../i18n/de';
+} from '../../i18n/schafkopf';
 import { Button } from '../kit';
 import type { SeatInfo } from './layout';
 import { DoublingTag } from './Seats';

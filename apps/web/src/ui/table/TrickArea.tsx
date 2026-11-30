@@ -1,5 +1,5 @@
 import type { CompletedTrick, Trick } from '@schafkopf/core';
-import { TABLE_TEXT } from '../../i18n/de';
+import { TABLE_TEXT } from '../../i18n/schafkopf';
 import { CardView } from '../kit';
 import type { SeatInfo } from './layout';
 

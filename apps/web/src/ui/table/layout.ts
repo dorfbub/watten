@@ -8,7 +8,7 @@ import {
   rankOf,
   suitOf,
 } from '@schafkopf/core';
-import { TABLE_TEXT } from '../../i18n/de';
+import { TABLE_TEXT } from '../../i18n/schafkopf';
 
 /** Position am Bildschirm relativ zum eigenen Platz; gespielt wird im Uhrzeigersinn. */
 export const POSITIONS = ['bottom', 'left', 'top', 'right'] as const;

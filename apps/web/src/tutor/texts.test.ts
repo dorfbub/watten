@@ -1,6 +1,6 @@
 import { QUESTION_IDS, RULE_IDS } from '@schafkopf/tutor';
 import { describe, expect, it } from 'vitest';
-import { TUTOR_TEXT, type TutorTextContext } from '../i18n/de';
+import { TUTOR_TEXT, type TutorTextContext } from '../i18n/schafkopf';
 
 const ctx: TutorTextContext = { name: (seat) => `Sitz${seat}`, opponent: 2 };
 const FALLBACK = TUTOR_TEXT.hint('denkanstoss.gibt.es.nicht', {}, ctx);

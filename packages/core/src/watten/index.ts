@@ -1,6 +1,5 @@
 /**
- * Watten-Kern, erreichbar über `@schafkopf/core/watten`. Er entsteht neben dem Schafkopf-Kern;
- * in W7 wird `@schafkopf/core` darauf umgestellt.
+ * Watten-Kern; über `@schafkopf/core` erreichbar (seit W7 ist er der einzige Kern).
  */
 
 export * from './cards';
@@ -14,4 +13,5 @@ export * from './match';
 export * from './table';
 export * from './game';
 export * from './view';
+export * from './plausible';
 export * from './bot';

@@ -1,5 +1,5 @@
 import type { HandResult, TableView } from '@schafkopf/core';
-import { TABLE_TEXT, plainMoney as plain } from '../../i18n/de';
+import { TABLE_TEXT, plainMoney as plain } from '../../i18n/schafkopf';
 /**
  * Pott im Ergebnis (Stock): eingezahlt, gewonnen oder stehen geblieben. Nichts, solange es
  * keinen Pott gibt.

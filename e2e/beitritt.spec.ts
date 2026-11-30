@@ -1,5 +1,5 @@
 import { type Page, expect, test } from '@playwright/test';
-import { collectErrors, hostOpens, newTisch } from './helpers';
+import { collectErrors, hostOpens, newTisch, prueftisch } from './helpers';
 
 /** Neue Mitspieler bestätigen (N6): Der Gastgeber lässt Unbekannte erst nach einem Klick herein. */
 
@@ -55,12 +55,12 @@ test('Abweisen: der Gast erfährt es und kommt nicht an den Tisch', async ({ con
   await expect(table.guest.getByRole('heading', { name: 'Watten', level: 1 })).toBeVisible();
 });
 
-test('Im laufenden Spiel erscheint die Anfrage, ohne dass der Tisch springt', async ({
+test('In der laufenden Partie erscheint die Anfrage, ohne dass der Tisch springt', async ({
   context,
 }) => {
   const table = await newTisch(context);
   const link = await hostWithApproval(table.host);
-  await table.host.getByRole('button', { name: 'Spiel starten' }).click();
+  await table.host.getByRole('button', { name: 'Partie starten' }).click();
   const hand = table.host.getByRole('group', { name: 'Deine Karten' });
   await expect(hand).toBeVisible();
   const before = await hand.boundingBox();
@@ -72,7 +72,7 @@ test('Im laufenden Spiel erscheint die Anfrage, ohne dass der Tisch springt', as
 
   await requests.getByRole('button', { name: 'Sepp an den Tisch lassen' }).click();
   // Sepp schaut zu: Er sieht den Tisch, aber keine eigenen Karten.
-  await expect(table.guest.locator('.tisch-leiste')).toBeVisible();
+  await expect(prueftisch(table.guest)).toBeVisible();
   await expect(table.guest.getByRole('group', { name: 'Deine Karten' })).toHaveCount(0);
   expect(await hand.boundingBox()).toEqual(before);
 });

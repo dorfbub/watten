@@ -1,6 +1,6 @@
 import type { CompletedTrick } from '@schafkopf/core';
 import type { SyntheticEvent } from 'react';
-import { TABLE_TEXT, TUTOR_TEXT } from '../../i18n/de';
+import { TABLE_TEXT, TUTOR_TEXT } from '../../i18n/schafkopf';
 import { useTutor } from '../../tutor/context';
 import type { TutorMark } from '../../tutor/session';
 import { CardView } from '../kit';

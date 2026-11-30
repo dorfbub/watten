@@ -1,6 +1,6 @@
 import type { Card, HandView, PreludeMove, TableView } from '@schafkopf/core';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { KIND_NAME, TABLE_TEXT, TUTOR_TEXT, preludeMoveLabel } from '../../i18n/de';
+import { KIND_NAME, TABLE_TEXT, TUTOR_TEXT, preludeMoveLabel } from '../../i18n/schafkopf';
 import { cardLabel } from '../CardView';
 import { useTutor } from '../../tutor/context';
 import { useCardTheme } from '../cardTheme';

@@ -1,7 +1,7 @@
 import type { HandView } from '@schafkopf/core';
 import { type Advice, type Question, optionKey } from '@schafkopf/tutor';
 import { useEffect, useRef } from 'react';
-import { TUTOR_TEXT as T, type TutorTextContext } from '../../i18n/de';
+import { TUTOR_TEXT as T, type TutorTextContext } from '../../i18n/schafkopf';
 import { useTutor } from '../../tutor/context';
 import type { Bubble } from '../../tutor/session';
 import { tutorSettings } from '../../tutor/settings';

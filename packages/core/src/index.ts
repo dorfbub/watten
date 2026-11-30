@@ -1,16 +1,7 @@
-export * from './cards';
+/**
+ * Der Kern: Mischen per Seed (`rng`) und die Watten-Regeln (`watten/`). Seit dem Umschalten (W7)
+ * gibt es keinen Schafkopf-Kern mehr; er liegt im Upstream (`dorfbub/schafkopf`).
+ */
+
 export * from './rng';
-export * from './trick';
-export * from './modes';
-export * from './rules';
-export * from './hand';
-export * from './prelude';
-export * from './allPassed';
-export * from './scoring';
-export * from './ramsch';
-export * from './log';
-export * from './settlement';
-export * from './table';
-export * from './view';
-export * from './game';
-export * from './bot';
+export * from './watten';

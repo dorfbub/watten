@@ -1,5 +1,5 @@
 import { type HandResult, breakdownOf } from '@schafkopf/core';
-import { TABLE_TEXT as T, plainMoney } from '../../i18n/de';
+import { TABLE_TEXT as T, plainMoney } from '../../i18n/schafkopf';
 
 interface Props {
   result: HandResult;

@@ -1,17 +1,24 @@
-import { SUITS, createDeck } from '@schafkopf/core';
+import { SUITS, WELI, createDeck } from '@schafkopf/core';
 import { describe, expect, it } from 'vitest';
 import {
   CARD_THEMES,
   bayerischTheme,
   cardTheme,
+  cardThemesFor,
   defineCardSet,
   ownFaceCount,
   salzburgerTheme,
 } from './cardTheme';
 
-const DECK = createDeck('lang');
+const DECK = createDeck('bayerisch');
 
 describe('Kartenbilder (U9)', () => {
+  it('fürs Südtiroler Watten stehen nur Sätze mit Weli zur Wahl (Salzburger)', () => {
+    expect(cardThemesFor('suedtirol')).toEqual([salzburgerTheme]);
+    expect(salzburgerTheme.faceImage(WELI).url).toContain('weli');
+    expect(cardThemesFor('bayerisch')).toEqual(CARD_THEMES);
+  });
+
   it('Standard ist das bayerische Bild; unbekannte Kennungen fallen darauf zurück', () => {
     expect(CARD_THEMES[0]).toBe(bayerischTheme);
     expect(cardTheme('bayerisch')).toBe(bayerischTheme);

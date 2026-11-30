@@ -1,12 +1,5 @@
 // Über den Paket-Eintrag importiert, damit auch `exports` in package.json geprüft ist.
-import {
-  type HandResult,
-  DEFAULT_RULES,
-  dealHand,
-  newHandLog,
-  replay,
-  summarize,
-} from '@schafkopf/core/watten';
+import { type HandResult, DEFAULT_RULES, dealHand, newHandLog, replay, summarize } from '../../src';
 import { describe, expect, it } from 'vitest';
 import { toSeed } from '../../src/rng';
 

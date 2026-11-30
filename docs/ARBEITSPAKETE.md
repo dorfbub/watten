@@ -221,6 +221,22 @@ Alles in `packages/core/src/watten/`, erreichbar über `@schafkopf/core/watten`,
   Neuladen des Gastgebers mitten im Bieten; „Allein gegen Bots“ am Prüftisch bis zum Partieende;
   `check`, `build`, `e2e` grün.
 
+- **Stand (30.11.2026, erledigt auf Branch `w7-umschalten`):** `@schafkopf/core` exportiert nur
+  noch `rng` und `watten/`; Schafkopf-Kern, -Bots, -Netz-Tests und die e2e-Tests der Schafkopf-Spiele
+  gelöscht. `watten/plausible.ts` mit `isPlausibleTable` (Form, Partie, Runde gegen ein frisch
+  gegebenes Spiel, Protokoll zur laufenden Runde); `snapshot.ts` prüft damit, spielt das letzte
+  Protokoll nach und baut alle Sichten probeweise. `PROTOCOL_VERSION` 20, `HOST_SNAPSHOT_VERSION`
+  19; `host.ts` unverändert (W2b). Zufallsbot (`bieten`, Erhöhen, Schönere, Schlagtausch selten,
+  ein Gebot meist halten) für alle drei Stärken. Abgeklemmt (siehe `CLAUDE.md`): Tutor, Schafkopf-
+  Tisch (`ui/table/`, `Tischprobe`, Texte in `i18n/schafkopf.ts`), e2e-Tests des Tisches
+  (`e2e/abgeklemmt/`). Neu in `apps/web`: `PruefTisch.tsx`, Lobby mit Spielziel, Kartenbild (für
+  Südtirol nur Sätze mit Weli) und Spielstärke, `de.ts` auf Watten. Tests: `net/test/bieten.test.ts`
+  (Bieten im laufenden Stich, Gebot zwischen zwei Karten, Doppelantwort, nicht gefragt, Gehen,
+  Bot-Partner wartet, Gegner-Bot wartet, Vertretung antwortet, Vertretung wartet auf den Menschen,
+  Neuladen mitten im Bieten), `core/test/watten/plausible.test.ts`, `bots/test/randomBot.test.ts`,
+  e2e `pruef.spec.ts` (allein gegen Bots bis zum Partieende, zu zweit, Blindwatten). Im Browser
+  geprüft: eine Partie allein gegen Bots bis 13 : 16, neue Partie, Neuladen.
+
 ### W8 · Watten-Tisch
 
 - **Grundsatz (Lukas, 30.11.2026):** Der Schafkopf-Tisch wird **übernommen, nicht neu gebaut**:

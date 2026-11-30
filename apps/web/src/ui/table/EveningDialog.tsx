@@ -1,6 +1,6 @@
 import { type TableView, ledgerOf, settleUp } from '@schafkopf/core';
 import { useEffect, useRef } from 'react';
-import { TABLE_TEXT as T, money, plainMoney } from '../../i18n/de';
+import { TABLE_TEXT as T, money, plainMoney } from '../../i18n/schafkopf';
 import { Button, Dialog } from '../kit';
 import { describeHand } from './describeHand';
 import type { SeatInfo } from './layout';

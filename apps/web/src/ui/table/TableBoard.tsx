@@ -1,7 +1,7 @@
 import type { BidCall, Card, PreludeMove, Seat, TableView } from '@schafkopf/core';
 import type { AbsentSeatInfo } from '@schafkopf/net';
 import { useCallback, useState } from 'react';
-import { TABLE_TEXT } from '../../i18n/de';
+import { TABLE_TEXT } from '../../i18n/schafkopf';
 import { CardThemeContext, cardTheme } from '../cardTheme';
 import { Button, Dialog } from '../kit';
 import { BidDialog } from './BidDialog';

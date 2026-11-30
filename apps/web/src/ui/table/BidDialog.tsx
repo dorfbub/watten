@@ -21,7 +21,7 @@ import {
   callLabel,
   contractLabel,
   levelLabel,
-} from '../../i18n/de';
+} from '../../i18n/schafkopf';
 import { useCardTheme } from '../cardTheme';
 import { useTutor } from '../../tutor/context';
 import { Button, Dialog } from '../kit';

@@ -1,5 +1,5 @@
 import type { HandView, TableView } from '@schafkopf/core';
-import { TABLE_TEXT, contractLabel, money } from '../../i18n/de';
+import { TABLE_TEXT, contractLabel, money } from '../../i18n/schafkopf';
 import { Button, Dialog } from '../kit';
 import { Breakdown } from './Breakdown';
 import { GameHistory } from './GameHistory';

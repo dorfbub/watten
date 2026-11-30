@@ -2,8 +2,8 @@
 
 Online-Watten für Freundesrunden – direkt von Browser zu Browser, ohne gemieteten Server.
 
-> **Im Aufbau.** Watten kann man hier noch nicht spielen: Die App ist heute der Schafkopf-Tisch,
-> von dem sie abstammt, nur unter neuem Namen. Der Umbau läuft in
+> **Im Aufbau.** Südtiroler Watten lässt sich schon spielen, allerdings an einem schlichten
+> Prüftisch und gegen Bots, die zufällig spielen. Der Umbau läuft in
 > [Arbeitspaketen](docs/ARBEITSPAKETE.md).
 
 ## Ziel
@@ -15,12 +15,14 @@ Online-Watten für Freundesrunden – direkt von Browser zu Browser, ohne gemiet
 
 ## Stand
 
-| Bereich                                                   | Stand                                                     |
-| --------------------------------------------------------- | --------------------------------------------------------- |
-| Netz, Lobby, Gestaltung, Kartenbilder, installierbare App | vom Schafkopf übernommen                                  |
-| Spielregeln, Spieltisch, Bots                             | noch Schafkopf, werden für Watten neu gebaut              |
-| Trainer                                                   | noch Schafkopf; ruht ab W3 und wird später umgebaut (W16) |
-| Veröffentlichung                                          | noch keine; sobald es spielbar ist (W12)                  |
+| Bereich                                                   | Stand                                              |
+| --------------------------------------------------------- | -------------------------------------------------- |
+| Netz, Lobby, Gestaltung, Kartenbilder, installierbare App | vom Schafkopf übernommen                           |
+| Spielregeln                                               | Südtiroler Watten fertig, bayerisch folgt (W4)     |
+| Spieltisch                                                | schlichter Prüftisch, der Watten-Tisch folgt (W8)  |
+| Bots                                                      | Zufallsbot; „Normal“ und „Stark“ folgen (W10, W11) |
+| Trainer                                                   | noch Schafkopf, ruht seit W7, Umbau in W16         |
+| Veröffentlichung                                          | noch keine; sobald es spielbar ist (W12)           |
 
 Grundlage der Regeln ist die [Recherche](docs/watten-recherche.md); verbindlich wird
 [docs/REGELN.md](docs/REGELN.md) mit Paket W1.
@@ -46,8 +48,8 @@ reicht „Allein gegen Bots“.
 ```
 packages/core   Spielregeln als reine Funktionen (kein Netz, kein DOM, kein Zufall)
 packages/net    Host, Mitspieler, Protokoll und Transporte (Loopback, WebRTC)
-packages/bots   Computer-Gegner
-packages/tutor  Trainer-Kern: Rat, Bewertung, Faustregeln
+packages/bots   Computer-Gegner (vorerst ein Zufallsbot)
+packages/tutor  Trainer-Kern, noch Schafkopf und abgeklemmt bis W16
 apps/web        Oberfläche (React + Vite), PWA
 e2e             Ende-zu-Ende-Tests (Playwright)
 docs            Architektur, Regeln, Arbeitspakete

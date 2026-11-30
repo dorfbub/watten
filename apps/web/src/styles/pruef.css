@@ -1,0 +1,94 @@
+/*
+ * Prüftisch (W7): schlicht und vollständig, bis der Watten-Tisch (W8) kommt. Nur Variablen aus
+ * tokens.css; Aufbau wie die Lobby (Tafeln untereinander).
+ */
+
+.pruef {
+  display: grid;
+  gap: var(--space-4);
+  max-width: var(--content-width-wide);
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-4) var(--space-7);
+  align-content: start;
+}
+
+.pruef__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.pruef__notice {
+  margin: 0;
+  color: var(--color-brass);
+  font-size: var(--text-sm);
+}
+
+.pruef__score {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+}
+
+.pruef__seats {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pruef__seat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pruef__seat--me strong {
+  color: var(--color-brass);
+}
+
+.pruef__question {
+  margin: var(--space-2) 0 0;
+  font-weight: var(--weight-display);
+}
+
+.pruef__sub {
+  margin: var(--space-3) 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.pruef__cards,
+.pruef__actions,
+.pruef__trick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pruef__cards .card {
+  --card-w: var(--hand-card-w);
+}
+
+.pruef__trick li {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+}
+
+.pruef__trick-name {
+  font-size: var(--text-sm);
+}
+
+.pruef__rules summary {
+  cursor: pointer;
+  color: var(--color-on-felt);
+}

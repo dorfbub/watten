@@ -1,14 +1,17 @@
-import { type Bot, type BotStrength, type RuleSet } from '@schafkopf/core';
-import { createBeginnerBot } from './beginnerBot';
-import { createHeuristicBot } from './heuristicBot';
-import { type StrongBotOptions, createStrongBot } from './strongBot';
+import type { Bot, BotStrength, RuleSet } from '@schafkopf/core';
+import { createRandomBot } from './randomBot';
 
-/** Was der Gastgeber zusätzlich mitgeben kann (nur „Stark“ nutzt es). */
-export type BotFactoryOptions = Omit<StrongBotOptions, 'rules'>;
+/** Was der Gastgeber zusätzlich mitgeben kann; „Stark“ (W11) wird hier Uhr und Budget brauchen. */
+export interface BotFactoryOptions {
+  /** Uhr in Millisekunden. */
+  now?: () => number;
+  /** Rechenbudget je Entscheidung in Millisekunden. */
+  budgetMs?: number;
+}
 
 /**
- * Bot der gewählten Stärke (B2): „Anfänger“, „Normal“ (Heuristik-Bot aus B1) oder „Stark“
- * (Monte-Carlo-Suche). `rules` sind die öffentlichen Tischregeln.
+ * Bot der gewählten Stärke. Bis „Normal“ (W10) und „Stark“ (W11) da sind, spielen alle drei
+ * Stufen den Zufallsbot; die Schnittstelle bleibt, damit Host und Oberfläche nichts ändern müssen.
  */
 export function createBotOfStrength(
   strength: BotStrength,
@@ -16,12 +19,8 @@ export function createBotOfStrength(
   rules?: RuleSet,
   options: BotFactoryOptions = {},
 ): Bot {
-  switch (strength) {
-    case 'anfaenger':
-      return createBeginnerBot(seed);
-    case 'normal':
-      return createHeuristicBot(seed);
-    case 'stark':
-      return createStrongBot(seed, { ...options, ...(rules ? { rules } : {}) });
-  }
+  void strength;
+  void rules;
+  void options;
+  return createRandomBot(seed);
 }
