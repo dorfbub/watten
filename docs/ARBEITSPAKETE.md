@@ -49,11 +49,11 @@ W10 braucht W4/W5, W11 braucht W10. W12 nach W8.
 Wie im Schafkopf: **Opus ist der Standard**, Fable nur für den Entwurf mit Wirkung aufs Ganze,
 Sonnet für klar beschriebene Umsetzung.
 
-| Modell | Pakete                       |
-| ------ | ---------------------------- |
-| Fable  | W2 (nur der Entwurf)         |
-| Opus   | W1, W4, W5, W7, W8, W10, W11 |
-| Sonnet | W0, W3, W6, W9, W12, W13     |
+| Modell | Pakete                           |
+| ------ | -------------------------------- |
+| Fable  | –                                |
+| Opus   | W1, W2, W4, W5, W7, W8, W10, W11 |
+| Sonnet | W0, W3, W6, W9, W12, W13         |
 
 ---
 
