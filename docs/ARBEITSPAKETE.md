@@ -149,6 +149,15 @@ Alles in `packages/core/src/watten/`, erreichbar über `@schafkopf/core/watten`,
 - **Nicht:** Tutor abklemmen (erst W7), Schafkopf-Code ändern.
 - **Abnahme:** Tests für Blatt, Kennungen, Mischen, Geben und Abhebekarte beider Varianten;
   `parseRuleOptions` mit gültigen und kaputten Eingaben.
+- **Stand (30.11.2026):** umgesetzt. `watten/` mit `cards`, `rules`, `hand` (Typen), `questions`,
+  `deal`, `log`, `table`, `view`, `bot` (die letzten drei nur Typen); Tests in
+  `packages/core/test/watten/`, `check` und `build` grün. **Offen für die Folgepakete:**
+  - W5a: `applyAction` ist ein Platzhalter und lehnt jede Aktion ab. `VARIANTS` samt Typen
+    (`variants.ts`) und die abgeleiteten Funktionen außer `forehand` und `teamOf` fehlen noch.
+  - W4: `dealHand` gibt auch bayerisch immer vollständig; Phase `abheben` und das Behalten fehlen.
+  - W6: `parseRuleOptions` lehnt `allowNichts: true` in Südtirol ab, bis der Kern es kennt.
+  - W8: Standard-Kartenbild für Südtirol ist `salzburger`; dort heißt das Bild der Karte `S6`
+    heute noch `weli` (`extra` in `cardTheme.tsx`) und muss zugeordnet werden.
 
 ### W5a · Südtirol: Ansage und Stich
 
