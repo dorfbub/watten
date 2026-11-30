@@ -164,7 +164,7 @@ describe('Neue Mitspieler bestätigen', () => {
     expect(host.getTable().seats[1]?.connected).toBe(false);
     const back = join(host, 'Bene', 'id-bene');
     expect(back.client.getSnapshot().seat).toBe(1);
-    expect(back.client.getSnapshot().view?.hand?.hand).toHaveLength(8);
+    expect(back.client.getSnapshot().view?.hand?.hand).toHaveLength(5);
     expect(host.getTable().seats[1]?.connected).toBe(true);
   });
 
@@ -174,7 +174,7 @@ describe('Neue Mitspieler bestätigen', () => {
     const cilli = join(host, 'Cilli', 'id-cilli');
     expect(cilli.client.getSnapshot().view).toBeNull();
     // Die Anfrage stört das Spiel nicht: die Gastgeberin hat weiter ihre Hand.
-    expect(anna.client.getSnapshot().view?.hand?.hand).toHaveLength(8);
+    expect(anna.client.getSnapshot().view?.hand?.hand).toHaveLength(5);
     host.admitJoin(host.getJoinRequests()[0]!.id);
     expect(cilli.client.getSnapshot().seat).toBeNull();
     expect(cilli.client.getSnapshot().view?.hand).not.toBeNull();
@@ -190,8 +190,8 @@ describe('Neue Mitspieler bestätigen', () => {
     const card = hand.hands[hand.turn]![0]!;
     const attempts: unknown[] = [
       { t: 'action', action: { type: 'play', card } },
-      { t: 'action', action: { type: 'bid', call: { type: 'pass' } } },
-      { t: 'action', action: { type: 'double' } },
+      { t: 'action', action: { type: 'schlag', rank: 'O' } },
+      { t: 'action', action: { type: 'bieten' } },
       { t: 'seat', seat: 1 },
       { t: 'seat', seat: null },
       { t: 'rename', name: 'Gastgeber' },

@@ -3,6 +3,8 @@ import {
   type CardSetId,
   DEFAULT_CARD_SET,
   type Suit,
+  type Variant,
+  WELI,
   createDeck,
   rankOf,
   suitOf,
@@ -126,7 +128,8 @@ const bayerischUrl = (name: string): CardImage => ({
   fit: 'bleed',
 });
 
-const ALL_CARDS = createDeck('lang');
+/** Die 32 Karten ohne Weli; die Weli (`S6`) bringt nur ein Satz mit Watten-Karten mit. */
+const ALL_CARDS = createDeck('bayerisch');
 const SUITS: readonly Suit[] = ['eichel', 'gras', 'herz', 'schellen'];
 
 export const bayerischTheme: CardTheme = defineCardSet({
@@ -160,9 +163,12 @@ export const salzburgerTheme: CardTheme = defineCardSet(
   {
     id: 'salzburger',
     label: CARD_SET_NAME.salzburger,
-    faces: Object.fromEntries(
-      ALL_CARDS.map((card) => [card, salzburgerUrl(`${suitOf(card)}-${rankOf(card)}`)]),
-    ),
+    faces: {
+      ...Object.fromEntries(
+        ALL_CARDS.map((card) => [card, salzburgerUrl(`${suitOf(card)}-${rankOf(card)}`)]),
+      ),
+      [WELI]: salzburgerUrl('weli'),
+    },
     extras: {
       weli: salzburgerUrl('weli'),
       ...Object.fromEntries(
@@ -175,6 +181,11 @@ export const salzburgerTheme: CardTheme = defineCardSet(
 
 /** Alle Kartenbilder in der Reihenfolge der Lobby; das erste ist der Standard. */
 export const CARD_THEMES: readonly CardTheme[] = [bayerischTheme, salzburgerTheme];
+
+/** Sätze, mit denen sich die Variante spielen lässt: Südtirol braucht die Weli. */
+export function cardThemesFor(variant: Variant): readonly CardTheme[] {
+  return variant === 'suedtirol' ? CARD_THEMES.filter((t) => t.hasOwnFace(WELI)) : CARD_THEMES;
+}
 
 /** Satz zur Kennung; unbekannte Kennungen (ältere/neuere Version) fallen auf bayerisch zurück. */
 export function cardTheme(id: CardSetId | undefined): CardTheme {

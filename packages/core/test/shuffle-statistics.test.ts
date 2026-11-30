@@ -12,7 +12,6 @@ import {
   createRng,
   dealHand,
   isSeed,
-  orderFor,
   shuffle,
   toSeed,
 } from '../src';
@@ -28,7 +27,8 @@ function chiSquareLimit(df: number): number {
 const seedAt = (i: number): Seed => toSeed((i * 2654435761 + 1) >>> 0);
 
 const SHUFFLES = 20_000;
-const deck = createDeck('lang');
+const deck = createDeck('suedtirol');
+const N = deck.length; // 33 mit der Weli
 
 describe('xoshiro128** (createRng)', () => {
   it('liefert die Referenzfolge des Original-Algorithmus', () => {
@@ -63,86 +63,35 @@ describe('xoshiro128** (createRng)', () => {
 });
 
 describe('Mischen ist gleichverteilt', () => {
-  const positions = new Map<Card, number[]>(
-    deck.map((c) => [c, new Array(32).fill(0) as number[]]),
-  );
-  const owners = new Map<Card, number[]>(deck.map((c) => [c, new Array(4).fill(0) as number[]]));
-  const trumpCounts = [0, 0, 0, 0].map(() => new Array(9).fill(0) as number[]);
-  const order = orderFor({ kind: 'sauspiel', suit: 'eichel' }, 0);
-  const topThree = order.trumps.slice(0, 3);
-  let topThreeWithOneSeat = 0;
+  const positions = new Map<Card, number[]>(deck.map((c) => [c, new Array(N).fill(0) as number[]]));
+  // Je Karte: Sitz 0–3 oder 4 = Reststapel.
+  const owners = new Map<Card, number[]>(deck.map((c) => [c, new Array(5).fill(0) as number[]]));
 
   for (let i = 0; i < SHUFFLES; i++) {
     const shuffled = shuffle(deck, createRng(seedAt(i)));
     shuffled.forEach((c, pos) => positions.get(c)![pos]!++);
     const state = dealHand(DEFAULT_RULES, i % 4, seedAt(i));
-    state.initialHands.forEach((hand, seat) => {
-      hand.forEach((c) => owners.get(c)![seat]!++);
-      trumpCounts[seat]![hand.filter((c) => order.trumps.includes(c)).length]!++;
-    });
-    if (state.initialHands.some((h) => topThree.every((c) => h.includes(c)))) topThreeWithOneSeat++;
+    state.hands.forEach((hand, seat) => hand.forEach((c) => owners.get(c)![seat]!++));
+    state.stock.forEach((c) => owners.get(c)![4]!++);
   }
 
-  it('jede Karte steht gleich oft an jeder Position (Chi-Quadrat über alle 32×32 Felder)', () => {
+  it('jede Karte steht gleich oft an jeder Position (Chi-Quadrat über alle 33×33 Felder)', () => {
     let chi = 0;
     for (const counts of positions.values()) {
-      for (const n of counts) chi += (n - SHUFFLES / 32) ** 2 / (SHUFFLES / 32);
+      for (const n of counts) chi += (n - SHUFFLES / N) ** 2 / (SHUFFLES / N);
     }
-    // Jede Karte hat 31 Freiheitsgrade, 32 Karten.
-    expect(chi).toBeLessThan(chiSquareLimit(32 * 31));
-    expect(chi).toBeGreaterThan(2 * 32 * 31 - chiSquareLimit(32 * 31)); // nicht „zu glatt“
+    expect(chi).toBeLessThan(chiSquareLimit(N * (N - 1)));
+    expect(chi).toBeGreaterThan(2 * N * (N - 1) - chiSquareLimit(N * (N - 1))); // nicht „zu glatt“
   });
 
-  it('jede Karte kommt gleich oft zu jedem Spieler (je Karte Chi-Quadrat, 3 Freiheitsgrade)', () => {
+  it('jede Karte kommt gleich oft zu jedem Spieler und in den Reststapel', () => {
+    // 5 Karten je Hand, 13 im Reststapel.
+    const expected = [5, 5, 5, 5, 13].map((k) => (SHUFFLES * k) / N);
     for (const [c, counts] of owners) {
       let chi = 0;
-      for (const n of counts) chi += (n - SHUFFLES / 4) ** 2 / (SHUFFLES / 4);
-      // 32 Prüfungen: Grenze für 0,1 % / 32 ≈ 0,003 %.
-      expect(chi, `Karte ${c}`).toBeLessThan(21.5);
+      counts.forEach((n, i) => (chi += (n - expected[i]!) ** 2 / expected[i]!));
+      // 4 Freiheitsgrade, 33 Prüfungen: Grenze für 0,1 % / 33 ≈ 0,003 %.
+      expect(chi, `Karte ${c}`).toBeLessThan(26);
     }
-  });
-
-  it('Trumpfzahl pro Hand im Sauspiel folgt der hypergeometrischen Verteilung', () => {
-    // 14 Trümpfe unter 32 Karten, 8 Karten pro Hand.
-    const choose = (n: number, k: number) => {
-      let r = 1;
-      for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i;
-      return r;
-    };
-    const p = Array.from(
-      { length: 9 },
-      (_, k) => (choose(14, k) * choose(18, 8 - k)) / choose(32, 8),
-    );
-    expect(order.trumps).toHaveLength(14);
-    for (let seat = 0; seat < 4; seat++) {
-      let chi = 0;
-      let df = -1;
-      let restObs = 0;
-      let restExp = 0;
-      for (let k = 0; k <= 8; k++) {
-        const expected = p[k]! * SHUFFLES;
-        if (expected < 5) {
-          restObs += trumpCounts[seat]![k]!;
-          restExp += expected;
-        } else {
-          chi += (trumpCounts[seat]![k]! - expected) ** 2 / expected;
-          df++;
-        }
-      }
-      if (restExp > 0) {
-        chi += (restObs - restExp) ** 2 / restExp;
-        df++;
-      }
-      expect(chi, `Platz ${seat}`).toBeLessThan(chiSquareLimit(df));
-    }
-  });
-
-  it('die drei höchsten Trümpfe (3 Laufende) landen so oft bei einem Spieler wie berechnet', () => {
-    // P(ein bestimmter Spieler hält 3 bestimmte Karten) = C(29,5)/C(32,8) ≈ 1,129 %.
-    const pOne = (8 * 7 * 6) / (32 * 31 * 30);
-    const p = 4 * pOne; // genau ein Spieler kann sie halten
-    const mean = SHUFFLES * p;
-    const sd = Math.sqrt(SHUFFLES * p * (1 - p));
-    expect(Math.abs(topThreeWithOneSeat - mean)).toBeLessThan(4 * sd);
   });
 });

@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { createRandomBot } from '@schafkopf/bots';
 import { ClientSession, HostSession, createLoopbackPair } from '../src';
+import { firstAction, seedForDealer } from './helpers';
+
+/** Sitz 0 gibt die erste Runde, Sitz 1 sagt den Schlag an. */
+const SEED = seedForDealer(0);
 
 /** Host mit synchroner Zeitsteuerung: Bots ziehen sofort, Tests bleiben deterministisch. */
-function createHost(seed = 1) {
+function createHost(seed = SEED) {
   const queue: (() => void)[] = [];
   const host = new HostSession({
     createBot: (seat) => createRandomBot(seed * 10 + seat),
@@ -43,7 +47,8 @@ describe('Host und Mitspieler', () => {
     expect(host.start()).toBe(true);
     const view = anna.getSnapshot().view!;
     expect(view.seats.map((s) => s?.kind)).toEqual(['human', 'bot', 'bot', 'bot']);
-    expect(view.hand?.hand).toHaveLength(8);
+    // Anna gibt, ist also Ansagerin und sieht ihre fünf Karten sofort.
+    expect(view.hand?.hand).toHaveLength(5);
   });
 
   it('niemand bekommt fremde Karten zu sehen', () => {
@@ -57,21 +62,22 @@ describe('Host und Mitspieler', () => {
     }
   });
 
-  it('ein ganzes Spiel mit einem Menschen und drei Bots läuft durch', () => {
-    const { host, flush } = createHost(5);
+  it('eine ganze Runde mit einem Menschen und drei Bots läuft durch', () => {
+    const { host, flush } = createHost();
     const anna = join(host, 'Anna');
     host.start();
     for (let step = 0; step < 100; step++) {
       flush();
       const hand = anna.getSnapshot().view!.hand!;
       if (hand.phase === 'finished') break;
-      if (hand.turn !== 0) throw new Error('Bots haben nicht gezogen');
-      if (hand.phase === 'bidding') anna.bid(hand.legalCalls[0]!);
-      else anna.play(hand.legalCards[0]!);
+      if (hand.legalActions.length === 0) throw new Error('Bots haben nicht gezogen');
+      anna.act(firstAction(hand));
     }
     const view = anna.getSnapshot().view!;
     expect(view.hand?.phase).toBe('finished');
-    expect(view.balances.reduce((a, b) => a + b, 0)).toBe(0);
+    const { winner, points } = view.hand!.result!;
+    expect(view.match.score[winner]).toBe(points);
+    expect(view.match.score[1 - winner]).toBe(0);
 
     expect(host.nextHand()).toBe(true);
     expect(anna.getSnapshot().view).toMatchObject({ handNo: 2, dealer: 1 });
@@ -82,10 +88,10 @@ describe('Host und Mitspieler', () => {
     const anna = join(host, 'Anna');
     const bene = join(host, 'Bene');
     host.start();
-    // Geber ist Sitz 0, also sagt Sitz 1 (Bene) zuerst an.
-    anna.bid({ type: 'pass' });
+    // Geber ist Sitz 0, also sagt Sitz 1 (Bene) zuerst den Schlag an.
+    anna.act({ type: 'schlag', rank: 'O' });
     expect(anna.getSnapshot().lastError).toBe('not_your_turn');
-    bene.play('EA');
+    bene.play(bene.getSnapshot().view!.hand!.hand[0]!);
     expect(bene.getSnapshot().lastError).toBe('wrong_phase');
   });
 

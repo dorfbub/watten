@@ -1,6 +1,6 @@
 import type { CompletedTrick } from '@schafkopf/core';
 import type { CSSProperties } from 'react';
-import { TABLE_TEXT } from '../../i18n/de';
+import { TABLE_TEXT } from '../../i18n/schafkopf';
 import { CardView } from '../kit';
 import type { SeatInfo } from './layout';
 

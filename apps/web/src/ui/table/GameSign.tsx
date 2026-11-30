@@ -9,7 +9,7 @@ import {
   trumpsChange,
   tricksPlayed,
 } from '@schafkopf/core';
-import { KIND_NAME, SUIT_NAME, TABLE_TEXT, contractLabel } from '../../i18n/de';
+import { KIND_NAME, SUIT_NAME, TABLE_TEXT, contractLabel } from '../../i18n/schafkopf';
 import { useCardTheme } from '../cardTheme';
 
 /** Zeichen auf dem Schild: Farbzeichen (Rufsau bzw. Trumpf) oder Eckbuchstabe (Wenz, Geier). */

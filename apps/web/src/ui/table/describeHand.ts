@@ -1,5 +1,5 @@
 import type { HandSummary } from '@schafkopf/core';
-import { TABLE_TEXT as T, contractLabel } from '../../i18n/de';
+import { TABLE_TEXT as T, contractLabel } from '../../i18n/schafkopf';
 
 export interface HandDescription {
   /** Wer was gespielt hat, z. B. „Sepp: Sauspiel Eichel“. */

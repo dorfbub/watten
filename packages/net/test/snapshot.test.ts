@@ -8,8 +8,13 @@ import {
   createLoopbackPair,
   parseHostSnapshot,
 } from '../src';
+import { pendingSeats } from '@schafkopf/core';
+import { firstAction, seedForDealer } from './helpers';
 
-function hostOptions(seed = 1) {
+/** Sitz 0 (Anna) gibt, Sitz 1 (Bene) sagt den Schlag an. */
+const SEED = seedForDealer(0);
+
+function hostOptions(seed = SEED) {
   const queue: (() => void)[] = [];
   return {
     options: {
@@ -36,22 +41,19 @@ function roundTrip(host: HostSession): unknown {
 
 /** Ein laufendes Spiel mit Anna (Gastgeberin), Bene und zwei Bots, mitten im ersten Stich. */
 function runningTable() {
-  const { options, flush } = hostOptions(3);
+  const { options, flush } = hostOptions();
   const host = new HostSession({ ...options, roomId: 'k7m2xp' });
   const anna = join(host, 'Anna', 'id-anna');
   const bene = join(host, 'Bene', 'id-bene');
   host.start();
-  // Die Menschen sagen an, was erlaubt ist, und spielen, bis der erste Stich angefangen ist.
+  // Die Menschen sagen an und spielen, bis der erste Stich angefangen ist.
   for (let step = 0; step < 50; step++) {
     flush();
     const hand = host.getTable().hand!;
     if (hand.phase === 'playing' && hand.currentTrick.cards.length > 0) break;
-    const client = hand.turn === 0 ? anna : hand.turn === 1 ? bene : null;
-    if (!client) continue;
-    const own = client.getSnapshot().view!.hand!;
-    // Die letzte erlaubte Ansage ist immer die aktive („Ich würde“, Spiel nennen) – so kommt ein Spiel zustande.
-    if (own.phase === 'bidding') client.bid(own.legalCalls.at(-1)!);
-    else client.play(own.legalCards[0]!);
+    const pending = pendingSeats(hand);
+    const client = pending.includes(0) ? anna : pending.includes(1) ? bene : null;
+    if (client) client.act(firstAction(client.getSnapshot().view!.hand!));
   }
   const hand = host.getTable().hand!;
   expect(hand.phase).toBe('playing');
@@ -68,7 +70,7 @@ describe('Speicherstand des Hosts', () => {
 
     const snapshot = parseHostSnapshot(saved);
     expect(snapshot).not.toBeNull();
-    const { options } = hostOptions(3);
+    const { options } = hostOptions();
     const restored = HostSession.restore(snapshot!, options);
     expect(restored.roomId).toBe('k7m2xp');
     expect(restored.getTable().seats.map((s) => s?.connected)).toEqual([false, false, true, true]);
@@ -77,14 +79,14 @@ describe('Speicherstand des Hosts', () => {
     const view = back.getSnapshot().view!;
     expect(back.getSnapshot().seat).toBe(1);
     expect(view.hand!.hand).toEqual(before.hand!.hand);
-    expect(view.balances).toEqual(before.balances);
+    expect(view.match).toEqual(before.match);
     expect(view.handNo).toBe(before.handNo);
   });
 
   it('nach dem Laden geht das Spiel mit Gastgeber und Bots weiter', () => {
     const { host, anna } = runningTable();
     const cardsBefore = anna.getSnapshot().view!.hand!.hand;
-    const { options, flush } = hostOptions(3);
+    const { options, flush } = hostOptions();
     const restored = HostSession.restore(parseHostSnapshot(roundTrip(host))!, options);
     host.close();
 
@@ -95,20 +97,19 @@ describe('Speicherstand des Hosts', () => {
       flush();
       const hand = restored.getTable().hand!;
       if (hand.phase === 'finished') break;
-      const client = hand.turn === 0 ? annaBack : hand.turn === 1 ? beneBack : null;
+      const pending = pendingSeats(hand);
+      const client = pending.includes(0) ? annaBack : pending.includes(1) ? beneBack : null;
       if (!client) throw new Error('Bots haben nach dem Laden nicht gezogen');
-      const own = client.getSnapshot().view!.hand!;
-      if (own.phase === 'bidding')
-        client.bid(own.legalCalls[0]!); // passiv: weiter / aufgeben
-      else client.play(own.legalCards[0]!);
+      client.act(firstAction(client.getSnapshot().view!.hand!));
     }
-    expect(restored.getTable().hand!.phase).toBe('finished');
-    expect(restored.getTable().balances.reduce((a, b) => a + b, 0)).toBe(0);
+    const table = restored.getTable();
+    expect(table.hand!.phase).toBe('finished');
+    expect(table.match.score[table.hand!.result!.winner]).toBe(table.hand!.result!.points);
   });
 
   it('nach dem Laden sucht der Host wieder nach seinen Gästen', () => {
     const { host } = runningTable();
-    const { options } = hostOptions(3);
+    const { options } = hostOptions();
     const restored = HostSession.restore(parseHostSnapshot(roundTrip(host))!, options);
     const calls: boolean[] = [];
     const transport: HostTransport = {
@@ -141,6 +142,7 @@ describe('Speicherstand des Hosts', () => {
     const good = () => roundTrip(runningTable().host) as Record<string, unknown>;
     const table = (s: Record<string, unknown>) => s.table as Record<string, unknown>;
     const hand = (s: Record<string, unknown>) => table(s).hand as Record<string, unknown>;
+    const match = (s: Record<string, unknown>) => table(s).match as Record<string, unknown>;
 
     const cases: [string, (s: Record<string, unknown>) => unknown][] = [
       ['kein Objekt', () => 'kaputt'],
@@ -151,52 +153,61 @@ describe('Speicherstand des Hosts', () => {
       ['Raum-Code mit Sonderzeichen', (s) => ({ ...s, roomId: '<script>' })],
       ['falsche Zahl an Plätzen', (s) => ({ ...s, table: { ...table(s), seats: [null] } })],
       [
-        'Kontostände ergeben nicht null',
-        (s) => ({ ...s, table: { ...table(s), balances: [10, 0, 0, 0] } }),
+        'Spielstand negativ',
+        (s) => ({ ...s, table: { ...table(s), match: { ...match(s), score: [-1, 0] } } }),
       ],
       [
-        'Kontostände und Pott ergeben nicht null',
-        (s) => ({ ...s, table: { ...table(s), pot: 10 } }),
+        'Spielstand über dem Ziel ohne Sieger',
+        (s) => ({ ...s, table: { ...table(s), match: { ...match(s), score: [15, 0] } } }),
       ],
       [
-        'Pott negativ',
-        (s) => ({ ...s, table: { ...table(s), pot: -10, balances: [10, 0, 0, 0] } }),
+        'Sieger ohne erreichtes Ziel',
+        (s) => ({ ...s, table: { ...table(s), match: { ...match(s), winner: 0 } } }),
       ],
-      ['Pott fehlt (ältere Version)', (s) => ({ ...s, table: { ...table(s), pot: undefined } })],
       [
-        'unbekannte Regel für „alle weiter“',
+        'Partie fehlt (ältere Version)',
+        (s) => ({ ...s, table: { ...table(s), match: undefined } }),
+      ],
+      [
+        'Kontostände statt Partie (Schafkopf-Stand)',
+        (s) => {
+          const rest = { ...table(s), balances: [0, 0, 0, 0] };
+          delete (rest as Record<string, unknown>).match;
+          return { ...s, table: rest };
+        },
+      ],
+      [
+        'unbekannte Variante',
         (s) => ({
           ...s,
-          table: { ...table(s), rules: { ...(table(s).rules as object), allPassed: 'toString' } },
+          table: { ...table(s), rules: { ...(table(s).rules as object), variant: 'toString' } },
         }),
       ],
       [
-        'Übertrag im Spiel kaputt',
+        'bayerisch (noch nicht umgesetzt)',
         (s) => ({
           ...s,
-          table: { ...table(s), hand: { ...hand(s), carry: { pot: -1, factor: 1 } } },
+          table: { ...table(s), rules: { ...(table(s).rules as object), variant: 'bayerisch' } },
         }),
       ],
       [
-        'Re ohne Kontra',
-        (s) => ({
-          ...s,
-          table: { ...table(s), hand: { ...hand(s), doubling: { kontra: null, re: 0 } } },
-        }),
+        'Übertrag passt nicht zum Spielstand',
+        (s) => ({ ...s, table: { ...table(s), hand: { ...hand(s), carry: { score: [3, 0] } } } }),
       ],
       [
-        'Kontra durch unbekannten Platz',
-        (s) => ({
-          ...s,
-          table: { ...table(s), hand: { ...hand(s), doubling: { kontra: 7, re: null } } },
-        }),
-      ],
-      [
-        'Regel Kontra fehlt (ältere Version)',
+        'Spielziel fehlt (ältere Version)',
         (s) => {
           const rules = { ...(table(s).rules as Record<string, unknown>) };
-          delete rules.kontra;
+          delete rules.targetScore;
           return { ...s, table: { ...table(s), rules } };
+        },
+      ],
+      [
+        'Runde weicht vom Protokoll ab (Karte getauscht)',
+        (s) => {
+          const hands = (hand(s).hands as string[][]).map((h) => [...h]);
+          [hands[0]![0], hands[1]![0]] = [hands[1]![0]!, hands[0]![0]!];
+          return { ...s, table: { ...table(s), hand: { ...hand(s), hands } } };
         },
       ],
       ['Geber außerhalb', (s) => ({ ...s, table: { ...table(s), dealer: 9 } })],
@@ -226,13 +237,6 @@ describe('Speicherstand des Hosts', () => {
 
     it('der unveränderte Stand ist gültig', () => {
       expect(parseHostSnapshot(good())).not.toBeNull();
-    });
-
-    it('ein Pott zählt zur Kontosumme: Summe(balances) + pot = 0', () => {
-      const s = good();
-      const t = table(s);
-      const balances = (t.balances as number[]).map((b, i) => (i === 0 ? b - 40 : b));
-      expect(parseHostSnapshot({ ...s, table: { ...t, balances, pot: 40 } })).not.toBeNull();
     });
 
     it.each(cases)('%s', (_name, damage) => {

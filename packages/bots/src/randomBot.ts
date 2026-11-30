@@ -1,59 +1,51 @@
 import {
-  type BidCall,
   type Bot,
   type HandView,
   type PlayerAction,
   type Rng,
-  MODES,
-  createRng,
   type SeedInput,
+  createRng,
   pick,
 } from '@schafkopf/core';
-import { preludeMove } from './prelude';
+
+/** So oft greift der Zufallsbot zu einer seltenen Aktion (bieten, erhöhen, Schönere, Schlagtausch). */
+export const RARE_ACTION_CHANCE = 0.08;
+
+/** Seltene Aktionen: Sie verlängern die Runde oder treiben den Wert und sollen nicht dauernd kommen. */
+function isRare(action: PlayerAction): boolean {
+  switch (action.type) {
+    case 'bieten':
+    case 'schoenere':
+    case 'schlagtausch':
+      return true;
+    case 'respond':
+      return action.raise === true;
+    default:
+      return false;
+  }
+}
 
 /**
- * Einfachster Bot: spielt regelkonform, aber zufällig. Will nur ein Sauspiel spielen,
- * wenn er mindestens `minTrumps` Trümpfe hält und eine Sau rufen kann – sonst "weiter".
- * Im Zweikampf hält bzw. nennt er höchstens ein Sauspiel.
- * Dient als Platzhalter und als Vorlage für stärkere Bots.
+ * Einfachster Watten-Bot (W7): wählt zufällig unter den erlaubten Aktionen seiner Sicht. Bieten,
+ * Erhöhen, Schönere und Schlagtausch kommen nur selten, ein Gebot hält er meistens. Er sieht
+ * dasselbe wie ein Mensch und kann deshalb nie etwas Unerlaubtes tun. Platzhalter für alle drei
+ * Spielstärken, bis „Normal“ (W10) und „Stark“ (W11) da sind.
  */
-export function createRandomBot(seed: SeedInput, minTrumps = 5): Bot {
+export function createRandomBot(seed: SeedInput): Bot {
   const rng: Rng = createRng(seed);
-
-  function wantsSauspiel(view: HandView): boolean {
-    const trumps = MODES.sauspiel.trumps({ kind: 'sauspiel' }, 0);
-    const trumpCount = view.hand.filter((c) => trumps.includes(c)).length;
-    const callable = MODES.sauspiel.suitChoices?.(view.hand) ?? [];
-    return trumpCount >= minTrumps && callable.length > 0;
-  }
-
-  function bid(view: HandView): BidCall {
-    const calls = view.legalCalls;
-    const find = (ok: (c: BidCall) => boolean) => calls.find(ok);
-    const passive = calls[0]!;
-    switch (view.auction.stage) {
-      case 'interest':
-        return (wantsSauspiel(view) && find((c) => c.type === 'interest')) || passive;
-      case 'duel': {
-        if (!wantsSauspiel(view)) return passive;
-        const sauspiel = find((c) => c.type === 'name' && c.level.kind === 'sauspiel');
-        const hold = view.auction.level?.kind === 'sauspiel' && find((c) => c.type === 'hold');
-        return sauspiel || hold || passive;
-      }
-      case 'declare': {
-        const sauspiele = calls.filter(
-          (c) => c.type === 'declare' && c.contract.kind === 'sauspiel',
-        );
-        return pick(sauspiele.length > 0 ? sauspiele : calls, rng);
-      }
-    }
-  }
-
   return {
     decide(view: HandView): PlayerAction {
-      if (view.phase === 'bidding') return { type: 'bid', call: bid(view) };
-      if (view.phase === 'prelude') return { type: 'prelude', move: preludeMove(view) };
-      return { type: 'play', card: pick(view.legalCards, rng) };
+      const actions = view.legalActions;
+      if (actions.length === 0) throw new Error('Bot gefragt, obwohl er nichts tun kann');
+      const rare = actions.filter(isRare);
+      const common = actions.filter((a) => !isRare(a));
+      if (common.length === 0 || (rare.length > 0 && rng() < RARE_ACTION_CHANCE)) {
+        return pick(rare, rng);
+      }
+      // Ein Gebot meistens halten (drei zu eins), sonst gleich verteilt.
+      const accept = common.find((a) => a.type === 'respond' && a.accept);
+      if (accept && view.question?.kind === 'gebot' && rng() < 0.75) return accept;
+      return pick(common, rng);
     },
   };
 }

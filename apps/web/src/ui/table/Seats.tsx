@@ -1,7 +1,7 @@
 import type { BidCall, HandView, Seat, TableView } from '@schafkopf/core';
 import type { AbsentSeatInfo } from '@schafkopf/net';
 import { useEffect, useState } from 'react';
-import { TABLE_TEXT, callLabel, money, preludeMoveLabel } from '../../i18n/de';
+import { TABLE_TEXT, callLabel, money, preludeMoveLabel } from '../../i18n/schafkopf';
 import { Button, CardBack, PlayerSeat } from '../kit';
 import { GameSign, gameSign } from './GameSign';
 import type { SeatInfo } from './layout';

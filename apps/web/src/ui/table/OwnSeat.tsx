@@ -1,6 +1,6 @@
 import { type Card, type HandView, type TableView, tricksPlayed } from '@schafkopf/core';
 import { type CSSProperties, type KeyboardEvent, useEffect, useState } from 'react';
-import { TABLE_TEXT, TUTOR_TEXT, UI_TEXT } from '../../i18n/de';
+import { TABLE_TEXT, TUTOR_TEXT, UI_TEXT } from '../../i18n/schafkopf';
 import { useTutor } from '../../tutor/context';
 import { Button, CardView } from '../kit';
 import type { SeatInfo } from './layout';

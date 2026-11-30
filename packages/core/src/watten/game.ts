@@ -57,8 +57,13 @@ export function fallbackAction(view: HandView): PlayerAction {
   return view.legalActions[0]!;
 }
 
-/** Watten kennt (noch) kein Wartefenster für Bots (F10). */
-export function holdsBotWindow(): boolean {
+/**
+ * Watten kennt (noch) kein Wartefenster für Bots (F10). Die Parameter bleiben, damit `host.ts`
+ * dieselbe Signatur aufruft wie im Schafkopf-Repo.
+ */
+export function holdsBotWindow(state: HandState, seat: Seat): boolean {
+  void state;
+  void seat;
   return false;
 }
 

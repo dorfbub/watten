@@ -5,30 +5,31 @@ Projekts ist Deutsch: Doku, Kommentare, Texte der Oberfläche und Testnamen. Bez
 englisch, Fachbegriffe bleiben deutsch (`schlag`, `trumpf`, `weli`, `bieten`).
 
 **Stand: im Umbau.** Das Repo ist eine Abspaltung von
-[dorfbub/schafkopf](https://github.com/dorfbub/schafkopf). Spiellogik, Bots, Spieltisch und Trainer
-sind noch Schafkopf (mit Begriffen wie `sauspiel`, `wenz`, `laufende`), die App heißt schon Watten.
-Umgebaut wird nach `docs/ARBEITSPAKETE.md`, Südtiroler Watten zuerst.
+[dorfbub/schafkopf](https://github.com/dorfbub/schafkopf). Seit W7 spielt die App Südtiroler Watten:
+Der Kern liegt in `packages/core/src/watten/` (über `@schafkopf/core`), die Bots sind ein
+Zufallsbot, am Tisch steht ein schlichter **Prüftisch** (`apps/web/src/ui/PruefTisch.tsx`).
+Umgebaut wird nach `docs/ARBEITSPAKETE.md`.
 
-## Zwei Kerne bis W7
+## Abgeklemmt seit W7
 
-| Kern      | Ort                         | Einstieg                 | Tests                        |
-| --------- | --------------------------- | ------------------------ | ---------------------------- |
-| Schafkopf | `packages/core/src/*.ts`    | `@schafkopf/core`        | `packages/core/test/*.ts`    |
-| Watten    | `packages/core/src/watten/` | `@schafkopf/core/watten` | `packages/core/test/watten/` |
+Nicht gelöscht, aber aus Typprüfung, Lint, Tests und e2e genommen (`tsconfig.json`,
+`eslint.config.js`, `vitest.config.ts`, `playwright.config.ts`):
 
-- Neuer Watten-Code kommt nur nach `watten/`. Gleiche Namen (`Card`, `RuleSet`, `HandState`,
-  `dealHand` …) gibt es in beiden Kernen: Auf den Importpfad achten.
-- `watten/` importiert aus dem Schafkopf-Kern nichts außer `../rng`.
-- App, Netz, Bots und Tutor nutzen weiter den Schafkopf-Kern und bleiben bis W7 unverändert. W7
-  stellt `packages/core/src/index.ts` um und löscht die Schafkopf-Dateien
-  ([entwurf-kern.md](docs/entwurf-kern.md), Abschnitt 2).
+| Was                         | Ort                                                                      | Kommt zurück mit  |
+| --------------------------- | ------------------------------------------------------------------------ | ----------------- |
+| Schafkopf-Tisch             | `apps/web/src/ui/table/`, `muster/Tischprobe.tsx`, `i18n/schafkopf.ts`   | W8 (Watten-Tisch) |
+| Tests des Schafkopf-Tisches | `e2e/abgeklemmt/`                                                        | W8                |
+| Trainer                     | `packages/tutor`, `apps/web/src/tutor`, `e2e/abgeklemmt/trainer.spec.ts` | W16               |
+
+- Nichts im Prüfumfang darf aus diesen Orten importieren, sonst prüft `tsc` sie doch mit.
+- Schafkopf-Kern und Schafkopf-Bots sind gelöscht; sie liegen im Upstream.
 
 ## Zuerst lesen
 
 - `docs/ARBEITSPAKETE.md` – die Pakete mit Abnahmekriterien und der Grundsatz „nah am Schafkopf“
 - `docs/entwurf-kern.md` – abgenommener Entwurf des Watten-Kerns und seiner Schnittstellen
-- `docs/REGELN.md` – verbindliche Spielregeln, Referenz für Tests (Watten ab Paket W1; die Regeln
-  zum noch vorhandenen Schafkopf-Code: `git show upstream/main:docs/REGELN.md`)
+- `docs/REGELN.md` – verbindliche Spielregeln, Referenz für Tests (die Schafkopf-Regeln zum
+  abgeklemmten Code: `git show upstream/main:docs/REGELN.md`)
 - `docs/watten-recherche.md` – Regel-Recherche mit Quellen, Grundlage für W1, nicht verbindlich
 - `docs/ARCHITEKTUR.md` – Aufbau, Schnittstellen, Erweiterungspunkte (beschreibt den Schafkopf-Stand,
   bis die Pakete ihn ersetzen)
@@ -68,7 +69,7 @@ Einzelne Testdatei: `npx vitest run packages/core/test/hand.test.ts`
   `schedule`-Funktion – kein echtes WebRTC, keine echten Timer.
 - Keine neuen Abhängigkeiten ohne Grund; wenn doch, im Commit begründen.
 - **Trainer erhalten:** `packages/tutor`, `docs/STRATEGIEN.md` und der Trainer am Tisch werden nicht
-  gelöscht. W3 klemmt ihn ab, W16 baut ihn auf Watten um.
+  gelöscht. Seit W7 abgeklemmt, W16 baut ihn auf Watten um.
 
 ## Alte Namen, die vorerst bleiben
 

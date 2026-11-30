@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createRandomBot } from '@schafkopf/bots';
-import type { Seat } from '@schafkopf/core';
+import { type Seat, pendingSeats } from '@schafkopf/core';
 import {
   ClientSession,
   DEFAULT_STAND_IN_DELAY_MS,
@@ -9,6 +9,7 @@ import {
   createLoopbackPair,
   parseHostSnapshot,
 } from '../src';
+import { firstAction, movesOf as countMoves, seedForDealer } from './helpers';
 
 const BOT_DELAY = 800;
 const FRIST = DEFAULT_STAND_IN_DELAY_MS;
@@ -41,7 +42,10 @@ function createClock() {
 
 type Clock = ReturnType<typeof createClock>;
 
-function hostOptions(clock: Clock, seed = 2): HostOptions {
+/** Sitz 0 gibt; Vorhand (Bene, Sitz 1) sagt den Schlag an. */
+const SEED = seedForDealer(0);
+
+function hostOptions(clock: Clock, seed = SEED): HostOptions {
   return {
     createBot: (seat) => createRandomBot(seed * 10 + seat),
     seed: () => seed,
@@ -59,12 +63,10 @@ function join(host: HostSession, clock: Clock, name: string, clientId = name) {
 
 /** Spielt für einen Menschen den ersten erlaubten Zug. */
 function move(client: ClientSession): void {
-  const hand = client.getSnapshot().view!.hand!;
-  if (hand.phase === 'bidding') client.bid(hand.legalCalls[0]!);
-  else client.play(hand.legalCards[0]!);
+  client.act(firstAction(client.getSnapshot().view!.hand!));
 }
 
-/** Anna (Gastgeberin, Sitz 0), Bene (Sitz 1) und zwei Bots; Geber ist Sitz 0, Bene beginnt. */
+/** Anna (Gastgeberin, Sitz 0), Bene (Sitz 1) und zwei Bots; Geber ist Sitz 0, Bene sagt an. */
 function table(clock = createClock()) {
   const host = new HostSession(hostOptions(clock));
   const anna = join(host, clock, 'Anna', 'id-anna');
@@ -73,24 +75,19 @@ function table(clock = createClock()) {
   return { host, anna, bene, clock };
 }
 
-/** Wie viele Züge (Ansagen und Karten) hat ein Sitz in diesem Spiel schon gemacht? */
+/** Wie viele Züge (Ansage, Antworten, Karten) hat ein Sitz in dieser Runde schon gemacht? */
 function movesOf(host: HostSession, seat: Seat): number {
-  const hand = host.getTable().hand!;
-  const players = hand.hands.length;
-  const bids = hand.bids.filter((b) => b.seat === seat).length;
-  const played = (t: { leader: Seat; cards: unknown[] }) =>
-    t.cards.filter((_, i) => (t.leader + i) % players === seat).length;
-  const cards = hand.tricks.reduce((n, t) => n + played(t), 0);
-  return bids + cards + played(hand.currentTrick);
+  return countMoves(host.getTable(), seat);
 }
 
 /** Lässt Anna mitspielen und die Bots ziehen, bis `seat` am Zug ist. */
 function untilTurnOf(host: HostSession, anna: ClientSession, clock: Clock, seat: Seat) {
   for (let step = 0; step < 50; step++) {
     const hand = host.getTable().hand!;
-    if (hand.phase === 'finished') throw new Error('Spiel vorbei');
-    if (hand.turn === seat) return;
-    if (hand.turn === 0) move(anna);
+    if (hand.phase === 'finished') throw new Error('Runde vorbei');
+    const pending = pendingSeats(hand);
+    if (pending.includes(seat) && !hand.question) return;
+    if (pending.includes(0)) move(anna);
     else clock.advance(BOT_DELAY);
   }
   throw new Error(`Sitz ${seat} kommt nicht an die Reihe`);

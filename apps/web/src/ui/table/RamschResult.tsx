@@ -1,6 +1,6 @@
 import type { HandResult, HandView, RamschDetails, TableView } from '@schafkopf/core';
 import type { ReactNode } from 'react';
-import { TABLE_TEXT } from '../../i18n/de';
+import { TABLE_TEXT } from '../../i18n/schafkopf';
 import { Dialog } from '../kit';
 import type { SeatInfo } from './layout';
 import { Breakdown } from './Breakdown';

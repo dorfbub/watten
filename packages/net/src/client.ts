@@ -4,7 +4,7 @@
  * `subscribe`/`getSnapshot` an (passt direkt auf Reacts `useSyncExternalStore`).
  */
 
-import type { BidCall, Card, PlayerAction, PreludeMove, Seat, TableView } from '@schafkopf/core';
+import type { Card, PlayerAction, Seat, TableView } from '@schafkopf/core';
 import {
   type AbsentSeat,
   type ClientTransport,
@@ -121,22 +121,18 @@ export class ClientSession {
 
   getSnapshot = (): ClientSnapshot => this.snapshot;
 
-  bid(call: BidCall): void {
-    this.act({ type: 'bid', call });
-  }
-
   play(card: Card): void {
     this.act({ type: 'play', card });
   }
 
-  /** Zug im Vorspiel (Hochzeit, K5): annehmen, ablehnen oder Karten zurückgeben. */
-  prelude(move: PreludeMove): void {
-    this.act({ type: 'prelude', move });
+  /** Jederzeit bieten (Watten); der Host prüft, ob es gerade erlaubt ist. */
+  bieten(): void {
+    this.act({ type: 'bieten' });
   }
 
-  /** Kontra bzw. Re sagen (K4); der Host prüft, ob es gerade erlaubt ist. */
-  double(): void {
-    this.act({ type: 'double' });
+  /** Auf eine Rückfrage antworten: halten/ja (`accept`), gehen/nein; beim Gebot auch erhöhen. */
+  respond(accept: boolean, raise = false): void {
+    this.act(raise ? { type: 'respond', accept, raise: true } : { type: 'respond', accept });
   }
 
   /** Freien Platz wählen oder wechseln; `null` = nur zuschauen. Nur in der Lobby. */

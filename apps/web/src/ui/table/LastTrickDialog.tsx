@@ -1,6 +1,6 @@
 import type { CompletedTrick } from '@schafkopf/core';
 import { useEffect, useRef } from 'react';
-import { TABLE_TEXT } from '../../i18n/de';
+import { TABLE_TEXT } from '../../i18n/schafkopf';
 import { Button, CardView, Dialog } from '../kit';
 import type { SeatInfo } from './layout';
 

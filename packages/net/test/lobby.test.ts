@@ -114,7 +114,7 @@ describe('Lobby: Zuschauer', () => {
     for (const n of ['A', 'B', 'C', 'D']) join(host, n);
     const gast = join(host, 'Gast');
     host.start();
-    gast.bid({ type: 'pass' });
+    gast.act({ type: 'schlag', rank: 'O' });
     expect(gast.getSnapshot().lastError).toBe('not_seated');
   });
 
@@ -258,8 +258,8 @@ describe('Lobby: Befehle des Gastgebers', () => {
 describe('Lobby: Tischregeln', () => {
   const custom = () => ({
     ...JSON.parse(JSON.stringify(DEFAULT_RULES)),
-    allowTout: false,
-    tariff: { sauspiel: 20, solo: 60, extra: 5, ramsch: 10, stock: 10 },
+    targetScore: 11,
+    schoenere: false,
   });
 
   it('Gastgeber ändert die Regeln, Gäste sehen sie in ihrer Sicht', () => {
@@ -267,14 +267,14 @@ describe('Lobby: Tischregeln', () => {
     const anna = join(host, 'Anna');
     expect(host.setRules(custom())).toBe(true);
     const rules = anna.getSnapshot().view!.rules;
-    expect(rules.allowTout).toBe(false);
-    expect(rules.tariff).toEqual({ sauspiel: 20, solo: 60, extra: 5, ramsch: 10, stock: 10 });
+    expect(rules.targetScore).toBe(11);
+    expect(rules.schoenere).toBe(false);
   });
 
   it('ungültige Regeln werden abgewiesen, nichts ändert sich', () => {
     const host = createHost();
     const bad = custom();
-    bad.tariff.extra = -5;
+    bad.targetScore = 12;
     expect(host.setRules(bad)).toBe(false);
     expect(host.getTable().rules).toEqual(DEFAULT_RULES);
   });
@@ -291,7 +291,7 @@ describe('Lobby: Tischregeln', () => {
     const host = createHost();
     host.setRules(custom());
     const saved = parseHostSnapshot(JSON.parse(JSON.stringify(host.exportSnapshot())));
-    expect(saved?.table.rules.tariff.solo).toBe(60);
+    expect(saved?.table.rules.targetScore).toBe(11);
   });
 
   it('Spielstärke der Bots: gilt für alle Bots am Tisch und übersteht den Speicherstand', () => {
@@ -341,17 +341,17 @@ describe('Lobby: Tischregeln', () => {
   it('Kartenbild (U9): der Gastgeber wählt für alle, Gäste sehen es, der Speicherstand behält es', () => {
     const host = createHost();
     const anna = join(host, 'Anna');
-    expect(anna.getSnapshot().view!.rules.cardSet).toBe('bayerisch');
-    expect(host.setRules({ ...custom(), cardSet: 'salzburger' })).toBe(true);
     expect(anna.getSnapshot().view!.rules.cardSet).toBe('salzburger');
+    expect(host.setRules({ ...custom(), cardSet: 'bayerisch' })).toBe(true);
+    expect(anna.getSnapshot().view!.rules.cardSet).toBe('bayerisch');
     const saved = parseHostSnapshot(JSON.parse(JSON.stringify(host.exportSnapshot())))!;
-    expect(saved.table.rules.cardSet).toBe('salzburger');
+    expect(saved.table.rules.cardSet).toBe('bayerisch');
     const restored = HostSession.restore(saved, {
       createBot: (seat) => createRandomBot(seat),
       seed: () => 1,
       schedule: () => {},
     });
-    expect(restored.getTable().rules.cardSet).toBe('salzburger');
+    expect(restored.getTable().rules.cardSet).toBe('bayerisch');
   });
 
   it.each([[''], ['Salzburger'], ['../ruecken'], ['<img>'], [null], [undefined], [3]])(
@@ -359,7 +359,7 @@ describe('Lobby: Tischregeln', () => {
     (cardSet) => {
       const host = createHost();
       expect(host.setRules({ ...custom(), cardSet })).toBe(false);
-      expect(host.getTable().rules.cardSet).toBe('bayerisch');
+      expect(host.getTable().rules.cardSet).toBe('salzburger');
     },
   );
 
@@ -369,9 +369,15 @@ describe('Lobby: Tischregeln', () => {
     expect(parseHostSnapshot(snap)).toBeNull();
   });
 
+  it('bayerisches Watten lehnt der Tisch bis W4 ab', () => {
+    const host = createHost();
+    expect(host.setRules({ ...custom(), variant: 'bayerisch' })).toBe(false);
+    expect(host.getTable().rules.variant).toBe('suedtirol');
+  });
+
   it('ein Speicherstand mit ungültigen Regeln wird verworfen', () => {
     const snap = JSON.parse(JSON.stringify(createHost().exportSnapshot()));
-    snap.table.rules.laufende.wenz = 99;
+    snap.table.rules.gestrichenMinLead = -1;
     expect(parseHostSnapshot(snap)).toBeNull();
   });
 });

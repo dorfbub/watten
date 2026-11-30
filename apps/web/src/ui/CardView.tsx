@@ -1,5 +1,5 @@
-import { type Card, rankOf, suitOf } from '@schafkopf/core';
-import { RANK_NAME, SUIT_NAME } from '../i18n/de';
+import { type Card, WELI, rankOf, suitOf } from '@schafkopf/core';
+import { RANK_NAME, SUIT_NAME, WELI_NAME } from '../i18n/de';
 import { type CardTheme, useCardTheme } from './cardTheme';
 
 /**
@@ -20,8 +20,9 @@ interface Props {
   theme?: CardTheme;
 }
 
-/** Name einer Karte für Bildschirmleser, z. B. „Gras-Sau“. */
+/** Name einer Karte für Bildschirmleser, z. B. „Gras-Ass“ oder „Weli“. */
 export function cardLabel(card: Card): string {
+  if (card === WELI) return WELI_NAME;
   return `${SUIT_NAME[suitOf(card)]}-${RANK_NAME[rankOf(card)]}`;
 }
 
