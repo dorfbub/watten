@@ -1,6 +1,9 @@
-# Schafkopf
+# Watten
 
-**Live: https://dorfbub.github.io/schafkopf/**
+Online-Watten für Freundesrunden, wählbar bayerisch oder Südtiroler – im Aufbau. Abgespalten von
+[dorfbub/schafkopf](https://github.com/dorfbub/schafkopf); der Plan steht in
+[docs/ARBEITSPAKETE.md](docs/ARBEITSPAKETE.md). Bis zum Umbau beschreibt der Rest dieser Datei noch
+das Schafkopf.
 
 Online-Schafkopf für Freundesrunden – direkt von Browser zu Browser, ohne gemieteten Server.
 

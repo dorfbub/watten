@@ -50,9 +50,10 @@ jobs:
           retention-days: 7
 
   # Veröffentlicht main auf GitHub Pages.
-  # Einmalig nötig: Settings → Pages → Source: "GitHub Actions".
+  # Einmalig nötig: Settings → Pages → Source: "GitHub Actions" und Repo-Variable PAGES=true
+  # (Pages braucht ein öffentliches Repo oder GitHub Pro; siehe W0/W12).
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PAGES == 'true'
     needs: [check, e2e]
     runs-on: ubuntu-latest
     permissions:

@@ -1,4 +1,10 @@
-# Schafkopf – Hinweise für Agents
+# Watten – Hinweise für Agents
+
+> **Übergang:** Dieses Repo ist eine Abspaltung von `dorfbub/schafkopf` (Remote `upstream`, Push
+> gesperrt). Code und Doku sind noch Schafkopf; der Umbau auf Watten (bayerisch oder Südtiroler)
+> läuft nach `docs/ARBEITSPAKETE.md`, Regel-Grundlage ist `docs/watten-recherche.md`. Netz und
+> App-Hülle möglichst wenig ändern, damit `git merge upstream/main` leicht bleibt. Die Hinweise
+> unten gelten weiter, bis W0 sie anpasst.
 
 Online-Schafkopf als Web-App, Peer-to-Peer ohne Server. Sprache des Projekts ist Deutsch: Doku,
 Kommentare, Texte der Oberfläche und Testnamen. Bezeichner im Code sind englisch, Fachbegriffe
