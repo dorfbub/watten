@@ -6,7 +6,7 @@
  * `handViewFor` seit W5a, `tableViewFor` seit W5b.
  */
 
-import type { Card, Rank, Suit } from './cards';
+import type { Card, Schlag, Trumpf } from './cards';
 import {
   type AnsageState,
   type CompletedTrick,
@@ -47,8 +47,8 @@ export interface HandView {
   /** Kennt dieser Sitz Schlag und Trumpf (Ansager, offenes Watten, nach der Runde)? */
   knows: boolean;
   /** Nur wenn `knows` (bzw. dem Geber der Schlag ab der Ansage), sonst `null`. */
-  schlag: Rank | null;
-  trumpf: Suit | null;
+  schlag: Schlag | null;
+  trumpf: Trumpf | null;
   /** Öffentlicher Stand der Ansage – ohne Schlag und Trumpf selbst. */
   ansage: {
     step: AnsageState['step'];

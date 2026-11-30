@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { newTisch, seatedLobby } from './helpers';
+import { E2E_QUERY, newTisch, openStart, seatedLobby } from './helpers';
 
 /**
  * Abnahme W6: Jede Südtiroler Option lässt sich in der Lobby umstellen, und der Gast sieht die
@@ -49,6 +49,30 @@ test('Südtiroler Optionen: der Gastgeber stellt um, der Gast sieht es', async (
   await expect(table.host.getByText('Bitte eine ganze Zahl von 0 bis 14 eingeben.')).toBeVisible();
   await expect(gestrichen).toContainText('6 Punkte zurückliegt');
 
-  // „Nichts ansagen“ ist sichtbar, aber noch gesperrt.
-  await expect(table.host.getByRole('checkbox', { name: '„Nichts“ ansagen' })).toBeDisabled();
+  await expect(row('„Nichts“ ansagen')).toHaveText('nein');
+  await table.host.getByRole('checkbox', { name: '„Nichts“ ansagen' }).click();
+  await expect(row('„Nichts“ ansagen')).toHaveText('ja');
+});
+
+test('„Nichts“: mit der Option bietet der Ansage-Dialog „nichts“ an, und es gilt', async ({
+  page,
+}) => {
+  // Den ersten Geber bestimmt der Seed; probieren, bis Hanni den Trumpf ansagt.
+  for (let seed = 1; seed < 16; seed++) {
+    await openStart(page, `${E2E_QUERY}&seed=${seed}`);
+    await page.getByLabel('Dein Name').fill('Hanni');
+    await page.getByRole('button', { name: 'Allein gegen Bots' }).click();
+    await page.getByRole('checkbox', { name: '„Nichts“ ansagen' }).check();
+    await page.getByRole('button', { name: 'Partie starten' }).click();
+    const trumpf = page.getByRole('dialog', { name: 'Trumpf ansagen' });
+    const schlag = page.getByRole('dialog', { name: 'Schlag ansagen' });
+    await expect(trumpf.or(schlag).or(page.getByText('Deine Karten, noch verdeckt'))).toBeVisible();
+    if (await trumpf.isVisible()) {
+      await trumpf.getByRole('button', { name: 'Nichts', exact: true }).click();
+      await expect(page.locator('.tisch-leiste__status')).toContainText('Trumpf nichts');
+      return;
+    }
+    await page.getByRole('button', { name: 'Verlassen' }).click();
+  }
+  throw new Error('Hanni hat nie den Trumpf angesagt');
 });

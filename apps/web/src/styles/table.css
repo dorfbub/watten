@@ -1987,6 +1987,17 @@ th.abend__nr,
   --card-w: 2.4rem;
 }
 
+/* „Nichts“ (W6): ein leerer Platz in Kartengröße statt einer Beispielkarte. */
+.wahl__karte--nichts {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: calc(2.4rem * 195 / 115);
+  border: var(--border-thin) dashed currentColor;
+  border-radius: var(--radius-sm);
+  opacity: 0.6;
+}
+
 .ansage__text {
   margin: var(--space-2) 0 0;
   font-size: var(--text-sm);

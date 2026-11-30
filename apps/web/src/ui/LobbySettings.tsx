@@ -193,7 +193,7 @@ function SuedtirolOptions({ current, change }: { current: RuleOptions; change: C
         <OptionCheck name="schlagtausch" current={current} change={change} />
         <OptionCheck name="dealerSeesStock" current={current} change={change} />
         <OptionCheck name="ersterStichOffen" current={current} change={change} />
-        <OptionCheck name="allowNichts" current={current} change={change} disabled />
+        <OptionCheck name="allowNichts" current={current} change={change} />
       </fieldset>
 
       <fieldset className="regeln-einstellung__gruppe">

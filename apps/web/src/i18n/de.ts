@@ -11,8 +11,10 @@ import type {
   HandResult,
   QuestionView,
   Rank,
+  Schlag,
   Suit,
   TargetScore,
+  Trumpf,
   Variant,
 } from '@schafkopf/core';
 import type { HostErrorCode } from '@schafkopf/net';
@@ -39,9 +41,17 @@ export const RANK_NAME: Record<Rank, string> = {
 /** Die Weli (Schellen-6) heißt nur Weli. */
 export const WELI_NAME = 'Weli';
 
-/** Name eines Schlags in der Ansage: „Ober“, „Weli“. */
-export function schlagName(rank: Rank): string {
-  return rank === '6' ? WELI_NAME : RANK_NAME[rank];
+/** „Nichts“ als Schlag bzw. Trumpf (W6). */
+export const NICHTS_NAME = 'nichts';
+
+/** Name eines Schlags in der Ansage: „Ober“, „Weli“, „nichts“. */
+export function schlagName(rank: Schlag): string {
+  return rank === 'nichts' ? NICHTS_NAME : rank === '6' ? WELI_NAME : RANK_NAME[rank];
+}
+
+/** Name eines Trumpfs: „Herz“, „nichts“. */
+export function trumpfName(trumpf: Trumpf): string {
+  return trumpf === 'nichts' ? NICHTS_NAME : SUIT_NAME[trumpf];
 }
 
 export const ERROR_TEXT: Record<HostErrorCode, string> = {
@@ -328,8 +338,8 @@ export const PRUEF_TEXT = {
   emptyTrick: 'noch keine Karte',
   actions: 'Deine Möglichkeiten',
   noActions: 'Gerade ist nichts von dir gefragt.',
-  sayschlag: (rank: Rank) => `Schlag: ${schlagName(rank)}`,
-  saytrumpf: (suit: Suit) => `Trumpf: ${SUIT_NAME[suit]}`,
+  sayschlag: (rank: Schlag) => `Schlag: ${schlagName(rank)}`,
+  saytrumpf: (suit: Trumpf) => `Trumpf: ${trumpfName(suit)}`,
   schoenere: 'Schönere verlangen',
   schlagtausch: 'Schlagtausch anbieten',
   bieten: 'Bieten',
@@ -362,8 +372,8 @@ export const PRUEF_TEXT = {
     }[r.reason];
     return `${teamName(r.winner)} gewinnt ${r.points} ${r.points === 1 ? 'Punkt' : 'Punkte'} ${how}.`;
   },
-  revealed: (schlag: Rank, trumpf: Suit) =>
-    `Schlag war ${schlagName(schlag)}, Trumpf ${SUIT_NAME[trumpf]}.`,
+  revealed: (schlag: Schlag, trumpf: Trumpf) =>
+    `Schlag war ${schlagName(schlag)}, Trumpf ${trumpfName(trumpf)}.`,
   matchWon: (team: number, a: number, b: number) =>
     `${teamName(team)} gewinnt die Partie ${a} : ${b}.`,
   next: 'Nächste Runde',
@@ -438,6 +448,9 @@ export const TABLE_TEXT = {
   schoenereHint: 'Ihr beide bekommt neue Karten, wenn der andere zustimmt.',
   schlagtausch: 'Schlagtausch anbieten',
   schlagtauschHint: 'Dann sagt der Geber den Schlag an und du den Trumpf.',
+  nichts: 'Nichts',
+  nichtsSchlagHint: 'Kein Schlag: kein Rechter, kein Guate, keine Schläge – nur Trümpfe stechen.',
+  nichtsTrumpfHint: 'Kein Trumpf: kein Rechter, kein Guate – nur Schläge stechen, sonst die Farbe.',
   // Fragen
   questionGebot: (who: string, value: number) => `${who} bietet: die Runde zählt jetzt ${value}`,
   questionVier: (team: string, value: number) =>

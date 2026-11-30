@@ -209,8 +209,9 @@ describe('parseRuleOptions: kaputte Eingaben', () => {
     expect(parseRuleOptions({ ...SUEDTIROL, [field]: value })).toBeNull();
   });
 
-  it('lehnt „nichts ansagen“ in Südtirol ab, solange der Kern es nicht kennt (W6)', () => {
-    expect(parseRuleOptions({ ...SUEDTIROL, allowNichts: true })).toBeNull();
+  it('nimmt „nichts ansagen“ in Südtirol an (seit W6), lehnt Unsinn ab', () => {
+    expect(parseRuleOptions({ ...SUEDTIROL, allowNichts: true })?.allowNichts).toBe(true);
+    expect(parseRuleOptions({ ...SUEDTIROL, allowNichts: 'ja' })).toBeNull();
   });
 });
 

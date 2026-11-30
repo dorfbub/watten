@@ -32,6 +32,7 @@ const TOGGLES = [
   'schlagtausch',
   'dealerSeesStock',
   'ersterStichOffen',
+  'allowNichts',
   'bidOnlyOnTurn',
   'zugebenAufGuaten',
   'weliAlwaysTrump',

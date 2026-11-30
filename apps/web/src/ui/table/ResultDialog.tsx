@@ -1,5 +1,5 @@
 import { type HandView, type TableView, teamOf } from '@schafkopf/core';
-import { SUIT_NAME, TABLE_TEXT, schlagName } from '../../i18n/de';
+import { TABLE_TEXT, schlagName, trumpfName } from '../../i18n/de';
 import { Button, Dialog } from '../kit';
 import { GameHistory } from './GameHistory';
 import type { SeatInfo } from './layout';
@@ -41,7 +41,7 @@ export function ResultDialog({ view, hand, seats, onNext }: Props) {
       }
     >
       <p className="ergebnis__spiel">
-        {TABLE_TEXT.revealed(schlagName(result.schlag), SUIT_NAME[result.trumpf])}
+        {TABLE_TEXT.revealed(schlagName(result.schlag), trumpfName(result.trumpf))}
       </p>
       <table className="ergebnis__tabelle">
         <thead>

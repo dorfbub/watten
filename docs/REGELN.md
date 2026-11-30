@@ -126,8 +126,8 @@ Quellen: [P][S][WDe][R].
 Vor der Ansage sind je nach Variante **Schönere** und **Schlagtausch** möglich
 ([4.9](#49-schönere-und-schlagtausch), [5.8](#58-schönere-schlagwechsel-maschine)). „Nichts
 ansagen“ (kein Schlag und/oder kein Trumpf) ist eine Hausregel [S][SW][WO], Option
-`allowNichts`, Standard **aus**. Was dann sticht und wer zugeben muss, ist noch offen
-([A22–A26](#9-annahmen)); bis dahin lässt sich die Option nicht einschalten.
+`allowNichts`, Standard **aus**. Was dann sticht und wer zugeben muss, regeln
+[A22–A26](#9-annahmen) (Lukas, 30.11.2026); Beispiele in [7.6](#76-südtirol-nichts-angesagt).
 
 ### 3.4 Stich
 
@@ -709,6 +709,25 @@ Teams A und B. „A3“ = Team A bietet 3.
 | P21 | 14:0 (15), `gestrichenBid: 'aus'`          | A gewinnt Runde um 2                          | 16:0, A gewinnt Partie (Schneider) |
 | P22 | 12:12 (15)                                 | A3, B hält, A gewinnt                         | 15:12, A gewinnt Partie            |
 
+### 7.6 Südtirol: „nichts“ angesagt
+
+Mit `allowNichts` ([A22–A26](#9-annahmen)). Spalten wie in 7.1 und 7.2; „–“ heißt „nichts“.
+
+| Nr. | Schlag | Trumpf | Option            | Karten im Stich  | gewinnt / erlaubt                                         |
+| --- | ------ | ------ | ----------------- | ---------------- | --------------------------------------------------------- |
+| N1  | –      | Herz   |                   | `E10 H7 HA EA`   | `HA` (Trümpfe nach natürlicher Reihenfolge)               |
+| N2  | –      | Herz   |                   | `HU HK EA E10`   | `HK` (kein Guate, kein Rechter)                           |
+| N3  | –      | Herz   |                   | `S6 EA H7 SA`    | `H7` (Weli ist kleinste Schellen)                         |
+| N4  | –      | Herz   | `weliAlwaysTrump` | `SA S6 EA GA`    | `S6` (Weli ist kleinster Trumpf, sticht Nicht-Trümpfe)    |
+| N5  | 10     | –      |                   | `HA E10 H10 GA`  | `E10` (alle Zehner gleichrangig, der erste gewinnt)       |
+| N6  | 10     | –      |                   | `HU HK EA H8`    | `HK` (kein Guate, kein Trumpf: ausgespielte Farbe)        |
+| N7  | Weli   | –      |                   | `EA E10 S6 SA`   | `S6` (Weli ist die höchste Karte)                         |
+| N8  | –      | –      |                   | `G9 GA HA E10`   | `GA` (höchste Karte der ausgespielten Farbe)              |
+| N9  | –      | –      |                   | `S7 S6 EA HA`    | `S7` (Weli ist kleinste Schellen)                         |
+| N10 | –      | Herz   | Ausspiel `H7`     | Hand `HU E9 S8`  | `HU` (Zugeben: jeder Trumpf zählt, es gibt keinen Guaten) |
+| N11 | 10     | –      | Ausspiel `H7`     | Hand `HA E10 S8` | frei (ohne Trumpf kein Zugeben)                           |
+| N12 | –      | –      | Ausspiel `E7`     | Hand `EA H9 S8`  | frei                                                      |
+
 ## 8. Ausblick (nicht Teil von W4/W5)
 
 - **Offenes Watten** (Südtirol, W15): Ansage für alle hörbar, alle müssen zugeben, erster Stich muss
@@ -728,7 +747,7 @@ Teams A und B. „A3“ = Team A bietet 3.
 ## 9. Annahmen
 
 Was die Quellen nicht oder widersprüchlich regeln. **Lukas hat am 30.11.2026 alle Vorschläge
-angenommen**; die Spalte „Entscheidung“ ist damit verbindlich wie der übrige Text. Neue offene
+angenommen** (A1–A21 mit W1, A22–A26 zu „nichts“ mit W6); die Spalte „Entscheidung“ ist damit verbindlich wie der übrige Text. Neue offene
 Fragen kommen als weitere Zeilen dazu, zunächst als Vorschlag gekennzeichnet.
 
 | Nr. | Frage                                                                                                                                            | Entscheidung                                                                                                                                                                                                                   | Begründung / Quellen                                                                                                                                  |
@@ -754,8 +773,8 @@ Fragen kommen als weitere Zeilen dazu, zunächst als Vorschlag gekennzeichnet.
 | A19 | Gestrichen bei 15 schon ab 12 (manche Bayern [P])?                                                                                               | nein, fest Ziel − 2                                                                                                                                                                                                            | alle anderen Quellen                                                                                                                                  |
 | A20 | Darf ein Team ohne Gebot aufgeben (Gegner bekommt den aktuellen Wert) [WO]?                                                                      | nein                                                                                                                                                                                                                           | nur [WO]; bringt nichts außer Zeit                                                                                                                    |
 | A21 | Darf noch geboten werden, wenn die Runde praktisch entschieden ist (z. B. Stand 2:0 Stiche)?                                                     | ja, bis zum dritten Stich; danach endet die Runde sofort                                                                                                                                                                       | [S]: „Sobald dieses Ziel erreicht ist, endet die Runde“                                                                                               |
-| A22 | „Nichts“ (W6, **Vorschlag, offen**): Wer darf es sagen, und wofür?                                                                               | Der Schlag-Ansager statt eines Schlags, der Trumpf-Ansager statt einer Farbe, unabhängig voneinander (auch beide). Beim Blindwatten erfahren die Blinden nicht, dass „nichts“ gesagt wurde                                     | [SW][WO]: „einer der Ansager oder auch beide“; keine Quelle regelt mehr                                                                               |
-| A23 | „Nichts“ als Schlag, Trumpf angesagt (**Vorschlag, offen**)                                                                                      | Kein Rechter, kein Guate, keine weiteren Schläge. Es stechen Trümpfe in natürlicher Reihenfolge (Ass hoch), sonst die ausgespielte Farbe. Die Weli ist die kleinste Schellen (mit `weliAlwaysTrump` der kleinste Trumpf)       | Rechter und Guate hängen am Schlag; [SW]: „das Spiel läuft ansonsten ganz normal weiter“                                                              |
-| A24 | Schlag angesagt, „nichts“ als Trumpf (**Vorschlag, offen**)                                                                                      | Kein Rechter und kein Guate (beide hängen an der Trumpffarbe). Alle vier Karten des Schlags sind gleichrangige Schläge, der zuerst gespielte sticht; sonst die ausgespielte Farbe. Schlag Weli: die Weli ist die höchste Karte | wie A23                                                                                                                                               |
-| A25 | Beides „nichts“ (**Vorschlag, offen**)                                                                                                           | Es sticht die höchste Karte der ausgespielten Farbe (natürliche Reihenfolge); die Weli ist die kleinste Schellen                                                                                                               | [S][P]: „Ohne Schlag und Trumpf … höchste Karte der ausgespielten Farbe“ (3.4)                                                                        |
-| A26 | Zugeben bei „nichts“ (**Vorschlag, offen**)                                                                                                      | Ohne Trumpf gibt es keinen Trumpfzwang. Ohne Schlag gilt er für jeden Trumpf (Rechten und Guate gibt es ja nicht)                                                                                                              | folgt aus 4.6                                                                                                                                         |
+| A22 | „Nichts“ (W6): Wer darf es sagen, und wofür?                                                                                                     | Der Schlag-Ansager statt eines Schlags, der Trumpf-Ansager statt einer Farbe, unabhängig voneinander (auch beide). Beim Blindwatten erfahren die Blinden nicht, dass „nichts“ gesagt wurde                                     | [SW][WO]: „einer der Ansager oder auch beide“; keine Quelle regelt mehr                                                                               |
+| A23 | „Nichts“ als Schlag, Trumpf angesagt                                                                                                             | Kein Rechter, kein Guate, keine weiteren Schläge. Es stechen Trümpfe in natürlicher Reihenfolge (Ass hoch), sonst die ausgespielte Farbe. Die Weli ist die kleinste Schellen (mit `weliAlwaysTrump` der kleinste Trumpf)       | Rechter und Guate hängen am Schlag; [SW]: „das Spiel läuft ansonsten ganz normal weiter“                                                              |
+| A24 | Schlag angesagt, „nichts“ als Trumpf                                                                                                             | Kein Rechter und kein Guate (beide hängen an der Trumpffarbe). Alle vier Karten des Schlags sind gleichrangige Schläge, der zuerst gespielte sticht; sonst die ausgespielte Farbe. Schlag Weli: die Weli ist die höchste Karte | wie A23                                                                                                                                               |
+| A25 | Beides „nichts“                                                                                                                                  | Es sticht die höchste Karte der ausgespielten Farbe (natürliche Reihenfolge); die Weli ist die kleinste Schellen                                                                                                               | [S][P]: „Ohne Schlag und Trumpf … höchste Karte der ausgespielten Farbe“ (3.4)                                                                        |
+| A26 | Zugeben bei „nichts“                                                                                                                             | Ohne Trumpf gibt es keinen Trumpfzwang. Ohne Schlag gilt er für jeden Trumpf (Rechten und Guate gibt es ja nicht)                                                                                                              | folgt aus 4.6                                                                                                                                         |
