@@ -85,8 +85,8 @@ Sonnet für klar beschriebene Umsetzung.
   Optionen mit Standardwerten; Lukas hat die offenen Fragen beantwortet.
 - **Stand (30.11.2026):** [REGELN.md](REGELN.md) neu geschrieben: gemeinsamer Teil, Südtirol
   (blind) ausführlich, bayerisch, 20 Optionen mit Standardwerten, Testtabellen (Rangfolge,
-  Zugeben, Trumpf oder Kritisch, Bieten/Punkte). Offen: Antworten von Lukas auf die Annahmen
-  A1–A21.
+  Zugeben, Trumpf oder Kritisch, Bieten/Punkte). Lukas hat alle Annahmen A1–A21 wie vorgeschlagen
+  angenommen. **Abgeschlossen.**
 
 ### W2 · Entwurf der Watten-Schnittstellen
 

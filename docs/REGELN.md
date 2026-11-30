@@ -2,7 +2,8 @@
 
 Dieses Dokument beschreibt, was der Kern (`packages/core`) für Watten umsetzen soll. Es ist die
 **verbindliche Referenz für Tests** (Pakete W4, W5, W6). Wer eine Regel ändert, ändert zuerst dieses
-Dokument, dann Test und Code. Unklares steht unter [Annahmen](#9-annahmen) und wird nicht geraten.
+Dokument, dann Test und Code. Unklares steht unter [Annahmen](#9-annahmen) und wird nicht geraten; die Annahmen A1–A21 hat
+Lukas bestätigt.
 
 Stand: 30.11.2026 (Paket W1). Grundlage: [watten-recherche.md](watten-recherche.md) und die Quellen
 unten. Die Schafkopf-Regeln liegen weiter im Schafkopf-Repo.
@@ -725,10 +726,11 @@ Teams A und B. „A3“ = Team A bietet 3.
 
 ## 9. Annahmen
 
-Was die Quellen nicht oder widersprüchlich regeln. Jede Annahme hat einen Vorschlag; er gilt, bis
-Lukas anders entscheidet.
+Was die Quellen nicht oder widersprüchlich regeln. **Lukas hat am 30.11.2026 alle Vorschläge
+angenommen**; die Spalte „Entscheidung“ ist damit verbindlich wie der übrige Text. Neue offene
+Fragen kommen als weitere Zeilen dazu, zunächst als Vorschlag gekennzeichnet.
 
-| Nr. | Frage                                                                                                                                            | Vorschlag                                                                                                    | Begründung / Quellen                                                                                                                                  |
+| Nr. | Frage                                                                                                                                            | Entscheidung                                                                                                 | Begründung / Quellen                                                                                                                                  |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A1  | Blindwatten: Wird nacheinander angesagt (Geber kennt den Schlag, wenn er Trumpf wählt) oder gleichzeitig?                                        | nacheinander, Schlag zuerst                                                                                  | [S][P][WO] beschreiben die Folge Schlag → Trumpf; nur [SW]/[WDe] sprechen von „gleichzeitig“                                                          |
 | A2  | Muss ein Ansager eine Karte des angesagten Rangs/der Farbe halten (weil er sie verdeckt „zeigt“)?                                                | nein, freie Ansage                                                                                           | [S] „wählt jene Karte … am sinnvollsten“, offenes Watten ist ohnehin frei; [P] „shows a card“ legt Besitz nahe                                        |
