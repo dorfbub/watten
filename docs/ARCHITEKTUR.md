@@ -496,9 +496,8 @@ Bot-Vertretung (N3) – und vergleichen.
 | Anderer Verbindungsweg         | Weitere Implementierung von `HostTransport`/`ClientTransport`              |
 | Android                        | PWA, später ggf. Hülle (Capacitor/Tauri) um `apps/web`                     |
 
-Die Erweiterungspunkte für Sonderspiele (Entwurf: [entwurf-sonderspiele.md](entwurf-sonderspiele.md),
-eingezogen mit K3a). Jede Variante soll **ein Eintrag oder ein Hook** sein, kein Sonderfall in
-`hand.ts` oder `scoring.ts`:
+Die Erweiterungspunkte für Sonderspiele (eingezogen mit K3a). Jede Variante soll **ein Eintrag
+oder ein Hook** sein, kein Sonderfall in `hand.ts` oder `scoring.ts`:
 
 1. **Rangfolge als Liste.** `CONTRACT_KINDS` führt die Spielarten in Rangfolge; `BID_ORDER` sind
    davon die ansagbaren (`biddable`). `bidValue` ist der Index in `BID_ORDER` (+ 1, + 100 für
@@ -587,7 +586,7 @@ unverändert.
   Schritt, praktisch ohne Wirkung.
 - Der Host entscheidet allein über den Seed und gibt ihn nie heraus (Mitspieler sehen nur ihre
   `HandView`). Ein Host, der schummeln will, kann das mit jedem Peer-to-Peer-Aufbau ohne Server;
-  dagegen hilft nur ein Protokoll mit Verpflichtung auf den Seed (siehe Backlog, Spielprotokoll).
+  dagegen hilft nur ein Protokoll mit Verpflichtung auf den Seed (siehe „Spielprotokoll (K7)“).
 
 **Prüfung** (`packages/core/test/shuffle-statistics.test.ts`, 20 000 Mischungen mit festen Seeds,
 läuft in unter einer Sekunde; Schwelle jeweils 99,9 %-Quantil, ein Fehlschlag ist also ein echter

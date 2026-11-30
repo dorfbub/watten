@@ -54,5 +54,5 @@ test('Tabelle des Abends nach zwei Spielen, Endabrechnung beim Verlassen', async
   const leave = page.getByRole('dialog', { name: 'Abrechnung vor dem Gehen' });
   await expect(leave).toBeVisible();
   await leave.getByRole('button', { name: 'Tisch verlassen' }).click();
-  await expect(page.getByRole('heading', { name: 'Schafkopf', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Watten', level: 1 })).toBeVisible();
 });

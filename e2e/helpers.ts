@@ -20,7 +20,7 @@ export function collectErrors(page: Page): string[] {
 
 export async function openStart(page: Page, query = E2E_QUERY): Promise<void> {
   await page.goto(`/?${query}`);
-  await expect(page.getByRole('heading', { name: 'Schafkopf', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Watten', level: 1 })).toBeVisible();
 }
 
 /** Gastgeber eröffnet einen Tisch mit Einladungslink; gibt den Link zurück. */

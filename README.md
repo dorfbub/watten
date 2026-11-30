@@ -1,53 +1,29 @@
 # Watten
 
-Online-Watten für Freundesrunden, wählbar bayerisch oder Südtiroler – im Aufbau. Abgespalten von
-[dorfbub/schafkopf](https://github.com/dorfbub/schafkopf); der Plan steht in
-[docs/ARBEITSPAKETE.md](docs/ARBEITSPAKETE.md). Bis zum Umbau beschreibt der Rest dieser Datei noch
-das Schafkopf.
+Online-Watten für Freundesrunden – direkt von Browser zu Browser, ohne gemieteten Server.
 
-Online-Schafkopf für Freundesrunden – direkt von Browser zu Browser, ohne gemieteten Server.
+> **Im Aufbau.** Watten kann man hier noch nicht spielen: Die App ist heute der Schafkopf-Tisch,
+> von dem sie abstammt, nur unter neuem Namen. Der Umbau läuft in
+> [Arbeitspaketen](docs/ARBEITSPAKETE.md).
 
-- **Läuft im Browser** auf Linux, Windows, Mac und Android. Keine Anmeldung: Ein Spieler
-  eröffnet einen Tisch und verschickt einen Link.
+## Ziel
+
+- **Zu viert in zwei Teams**, wählbar Südtiroler (kommt zuerst, blind als Standard) oder bayerisch.
+- **Läuft im Browser**, ohne Anmeldung: Ein Spieler eröffnet einen Tisch und verschickt einen Link.
 - **Peer-to-Peer** über WebRTC. Das Gerät des Gastgebers mischt, gibt und prüft die Regeln.
-- **Bots** besetzen freie Plätze; ein getrennter Spieler wird nach 30 Sekunden vertreten.
-- **Erweiterbar**: Spielarten, Tischregeln, Kartenbilder und Bots sind jeweils eigene, austauschbare
-  Bausteine.
-
-## Installieren
-
-Die App lässt sich wie eine normale App zum Startbildschirm hinzufügen und startet dann auch ohne
-Netz bis zum Startbildschirm. Im Browser öffnen, dann:
-
-- **Android (Chrome):** Menü ⋮ → „Zum Startbildschirm hinzufügen“ bzw. „App installieren“.
-- **Desktop (Chrome, Edge):** Installationssymbol in der Adressleiste.
-- **iPhone (Safari):** Teilen → „Zum Home-Bildschirm“.
-
-Nach einer Aktualisierung zeigt die App den Hinweis „Neue Version – neu laden“. Neu geladen wird nie
-von allein, damit ein laufender Tisch nicht abbricht.
+- **Bots** besetzen freie Plätze.
 
 ## Stand
 
-Spielbar: Tisch eröffnen, Freunde per Link einladen, ansagen, Stiche spielen, abrechnen, nächstes
-Spiel. Die Ausbaupakete stehen in [docs/ARBEITSPAKETE.md](docs/ARBEITSPAKETE.md).
+| Bereich                                                   | Stand                                                     |
+| --------------------------------------------------------- | --------------------------------------------------------- |
+| Netz, Lobby, Gestaltung, Kartenbilder, installierbare App | vom Schafkopf übernommen                                  |
+| Spielregeln, Spieltisch, Bots                             | noch Schafkopf, werden für Watten neu gebaut              |
+| Trainer                                                   | noch Schafkopf; ruht ab W3 und wird später umgebaut (W16) |
+| Veröffentlichung                                          | noch keine; sobald es spielbar ist (W12)                  |
 
-| Bereich       | Stand                                                                                                                                                                                                                                           |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Spielarten    | Sauspiel, Wenz, Geier, Farbwenz, Farb-Solo, Bettel, Hochzeit; Tout und „Sie“ (einstellbar); Hausregeln Eisenbahner, Hawaii-Habicht, Arabische Hochzeit (Lobby, Standard aus)                                                                    |
-| Besetzung     | Zu viert mit langer oder kurzer Karte, zu dritt mit kurzer Karte (nur Einzelspiele); in der Lobby wählbar                                                                                                                                       |
-| Tischregeln   | In der Lobby einstellbar: zu viert/zu dritt, lange/kurze Karte, Spielarten, Tout, Tarif, Laufende, „Sie“, Davonlaufen, alle „weiter“, Kontra und Re                                                                                             |
-| Abrechnung    | Grundtarif, Schneider, Schwarz, Laufende, Kontra/Re; Aufschlüsselung, Tabelle des Abends, „wer zahlt wem“                                                                                                                                       |
-| Alle „weiter“ | Tischregel: Zusammenwerfen, Ramsch, Stock oder Muss                                                                                                                                                                                             |
-| Netz          | WebRTC über Trystero; Tischcode mit 10 Zeichen; Platz wird nach Verbindungsabbruch wiedergefunden; Gastgeber-Tisch übersteht Neuladen (Zustand im Browser)                                                                                      |
-| Ausfall       | Getrennte Spieler werden nach 30 s durch einen Bot vertreten, bei Rückkehr übernommen; der Gastgeber kann Spieler vom Tisch nehmen                                                                                                              |
-| Lobby         | Platzwahl, Zuschauer, Umbenennen, Tischeinstellungen                                                                                                                                                                                            |
-| Bots          | Drei Spielstärken (Lobby): Anfänger, Normal (Heuristik), Stark (Monte-Carlo-Suche über Kartenverteilungen). Die Bots kennen die Tischregeln, sagen auch Hausregeln und Hochzeiten an, spielen Ramsch und Kontra; Stärke und Regeltreue getestet |
-| Trainer       | Allein gegen Bots schaut Max Weber über die Schulter (abschaltbar): Auswahlfragen zur Lage, Antwort in drei Stufen (Denkanstoß, Empfehlung, Begründung mit Faustregel), meldet sich in wichtigen Momenten von selbst, Rückblick nach dem Spiel  |
-| App           | Installierbar (Manifest, Symbole), Offline-Start, Hinweis bei neuer Version                                                                                                                                                                     |
-| Tests         | Unit-Tests für Kern, Netz, Bots und Trainer; Ende-zu-Ende-Tests mit Playwright                                                                                                                                                                  |
-| Oberfläche    | Gestaltung „Kartentisch“ (grüner Filz, Holzrahmen), eigenes bayerisches Kartenbild, Spielschild, letzter Stich, Spielverlauf                                                                                                                    |
-
-Die genauen Regeln und alle getroffenen Annahmen stehen in [docs/REGELN.md](docs/REGELN.md).
+Grundlage der Regeln ist die [Recherche](docs/watten-recherche.md); verbindlich wird
+[docs/REGELN.md](docs/REGELN.md) mit Paket W1.
 
 ## Entwickeln
 
@@ -71,20 +47,26 @@ reicht „Allein gegen Bots“.
 packages/core   Spielregeln als reine Funktionen (kein Netz, kein DOM, kein Zufall)
 packages/net    Host, Mitspieler, Protokoll und Transporte (Loopback, WebRTC)
 packages/bots   Computer-Gegner
-packages/tutor  Trainer-Kern: Rat, Bewertung, Faustregeln (Oberfläche: Max Weber in apps/web)
+packages/tutor  Trainer-Kern: Rat, Bewertung, Faustregeln
 apps/web        Oberfläche (React + Vite), PWA
 e2e             Ende-zu-Ende-Tests (Playwright)
 docs            Architektur, Regeln, Arbeitspakete
 ```
 
-Mehr dazu in [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md).
+Mehr dazu in [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md). Die Importnamen heißen noch
+`@schafkopf/*`, siehe [CLAUDE.md](CLAUDE.md).
+
+## Herkunft
+
+Abgespalten von [dorfbub/schafkopf](https://github.com/dorfbub/schafkopf). Verbesserungen an Netz,
+Lobby, Gestaltung und Kartenbildern werden von dort gemergt.
 
 ## Veröffentlichen
 
-Der Workflow in `.github/workflows/ci.yml` prüft jeden Push (Typen, Lint, Tests, Build sowie die
-Ende-zu-Ende-Tests) und veröffentlicht `main` auf GitHub Pages unter
-https://dorfbub.github.io/schafkopf/. Dafür einmalig im Repo unter **Settings → Pages → Source**
-„GitHub Actions“ auswählen.
+Der Workflow in `.github/workflows/ci.yml` prüft jeden Push auf `main` und jeden Pull Request
+(Typen, Lint, Tests, Build und Ende-zu-Ende-Tests). Nach GitHub Pages veröffentlicht er `main` erst,
+wenn die Repo-Variable `PAGES` auf `true` steht und unter **Settings → Pages → Source** „GitHub
+Actions“ gewählt ist. Pages braucht ein öffentliches Repo oder GitHub Pro.
 
 ## Lizenz
 

@@ -116,8 +116,8 @@ export const RESUME_TEXT = {
 
 /** Startbildschirm (D4). */
 export const START_TEXT = {
-  brand: 'Schafkopf',
-  tagline: 'Zu viert oder zu dritt am Tisch – ohne Anmeldung, direkt im Browser.',
+  brand: 'Watten',
+  tagline: 'Im Aufbau: Am Tisch wird noch Schafkopf gespielt – ohne Anmeldung, direkt im Browser.',
   name: 'Dein Name',
   namePlaceholder: 'z. B. Lukas',
   nameHint: 'So sehen dich die anderen am Tisch.',
@@ -223,7 +223,7 @@ export function preludeMoveLabel(move: PreludeMove['type']): string {
 
 /** Texte des Spieltischs (src/ui/table). */
 export const TABLE_TEXT = {
-  brand: 'Schafkopf',
+  brand: 'Watten',
   leave: 'Verlassen',
   lastTrick: 'Letzter Stich',
   lastTrickPileLabel: (name: string, points: number) =>

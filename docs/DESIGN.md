@@ -471,7 +471,7 @@ Loopback-Verbindungen, ohne Relays.
 
 ### Aufbau
 
-- **Start:** Schriftzug „Schafkopf“ (Fraunces, `--text-brand`) und eine Zeile darunter. Eine
+- **Start:** Schriftzug „Watten“ (Fraunces, `--text-brand`) und eine Zeile darunter. Eine
   Papiertafel mit „Dein Name“, „Mit Freunden spielen“ (Hauptknopf) und „Allein gegen Bots“;
   darunter eine dunkle Tafel „Einladung bekommen?“ mit Tisch-Code und „Beitreten“. Ohne Namen
   bleiben die Knöpfe bedienbar und das Feld zeigt den Fehler „Bitte gib zuerst deinen Namen ein.“
