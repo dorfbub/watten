@@ -6,12 +6,13 @@
  * Seed.
  *
  * Gegeben wird in `deal.ts`. Ansage, Schönere, Schlagtausch und Stiche seit W5a; Bieten und
- * „die Vier“ folgen in W5b.
+ * „die Vier“ seit W5b.
  */
 
 import { type Seed, createRng, shuffle } from '../rng';
 import type { Card, Rank, Suit } from './cards';
-import type { BiddingState, Question } from './questions';
+import { gestrichen, vierGehen } from './match';
+import type { BiddingState, BidRecord, Question } from './questions';
 import type { RuleSet } from './rules';
 import { type RankContext, trickWinner, variantOf } from './variants';
 
@@ -199,8 +200,19 @@ export function legalActions(state: HandState, seat: Seat): PlayerAction[] {
   const q = state.question;
   if (q !== null) {
     if (!q.to.includes(seat)) return [];
-    // Gebot und Vier (W5b): halten zuerst; Schönere und Schlagtausch: ablehnen zuerst.
-    return q.kind === 'gebot' || q.kind === 'vier'
+    if (q.kind === 'gebot') {
+      // Halten zuerst; „halten und erhöhen“ nur, wenn das Team danach bieten dürfte (F4).
+      const actions: PlayerAction[] = [
+        { type: 'respond', accept: true },
+        { type: 'respond', accept: false },
+      ];
+      if (canBid(acceptBid(state, q, seat), seat)) {
+        actions.push({ type: 'respond', accept: true, raise: true });
+      }
+      return actions;
+    }
+    // Vier: halten zuerst; Schönere und Schlagtausch: ablehnen zuerst.
+    return q.kind === 'vier'
       ? [
           { type: 'respond', accept: true },
           { type: 'respond', accept: false },
@@ -212,7 +224,9 @@ export function legalActions(state: HandState, seat: Seat): PlayerAction[] {
   }
   if (state.phase === 'ansage') return ansageActions(state, seat);
   if (state.phase === 'playing') {
-    return legalCards(state, seat).map((c): PlayerAction => ({ type: 'play', card: c }));
+    const actions = legalCards(state, seat).map((c): PlayerAction => ({ type: 'play', card: c }));
+    if (canBid(state, seat)) actions.push({ type: 'bieten' });
+    return actions;
   }
   return [];
 }
@@ -259,6 +273,23 @@ function canAskSchlagtausch(state: HandState, seat: Seat): boolean {
   );
 }
 
+/**
+ * Darf `seat` jetzt bieten (REGELN 3.7, Entwurf 5.4)? Nach der Ansage, solange keine Frage offen
+ * ist; nicht, wenn sein Team gestrichen ist oder zuletzt geboten hat; mit `bidOnlyOnTurn` nur,
+ * wenn sein Team am Zug ist. Daraus folgt: Nach gehaltener Vier bietet niemand mehr (A9).
+ */
+export function canBid(state: HandState, seat: Seat): boolean {
+  if (state.phase !== 'playing' || state.question !== null) return false;
+  if (seat < 0 || seat >= SEATS) return false;
+  const team = teamOf(seat);
+  if (gestrichen(state.carry.score, state.rules.targetScore)[team]) return false;
+  if (state.bidding.lastTeam === team) return false;
+  return !state.rules.bidOnlyOnTurn || teamOf(state.turn) === team;
+}
+
+/** Die beiden Sitze eines Teams. */
+const seatsOf = (team: Team): Seat[] => [team, team + 2];
+
 // --- Aktionen anwenden ----------------------------------------------------------------------
 
 const fail = (error: RuleError): ActionResult => ({ ok: false, error });
@@ -267,7 +298,9 @@ const ok = (state: HandState): ActionResult => ({ ok: true, state });
 /** (Zustand, Aktion) → neuer Zustand oder Regelfehler. Verändert `state` nie. */
 export function applyAction(state: HandState, action: Action): ActionResult {
   if (state.phase === 'finished') return fail('wrong_phase');
-  if (action.type === 'respond') return respond(state, action.seat, action.accept);
+  if (action.type === 'respond') {
+    return respond(state, action.seat, action.accept, action.raise === true);
+  }
   if (state.question !== null) return fail('question_open');
   switch (action.type) {
     case 'schlag':
@@ -281,8 +314,7 @@ export function applyAction(state: HandState, action: Action): ActionResult {
     case 'play':
       return play(state, action.seat, action.card);
     case 'bieten':
-      // Bieten kommt mit W5b.
-      return fail('illegal_bid');
+      return bid(state, action.seat);
     case 'maschine':
       return fail('not_allowed');
   }
@@ -303,15 +335,41 @@ function saySuit(state: HandState, seat: Seat, suit: Suit): ActionResult {
   if (state.phase !== 'ansage' || state.ansage.step !== 'trumpf') return fail('wrong_phase');
   if (seat !== trumpfAnsager(state)) return fail('not_your_turn');
   if (!SUIT_ORDER.includes(suit)) return fail('illegal_trumpf');
-  // Ausgespielt wird immer von der Vorhand, auch nach einem Schlagtausch. „Die Vier“ (W5b) wird
-  // hier als Rückfrage gestellt.
-  return ok({
+  // Ausgespielt wird immer von der Vorhand, auch nach einem Schlagtausch.
+  const next: HandState = {
     ...state,
     phase: 'playing',
     turn: forehand(state),
     ansage: { ...state.ansage, step: 'done', trumpf: suit },
     currentTrick: { leader: forehand(state), cards: [] },
-  });
+  };
+  return ok(withVier(next));
+}
+
+/**
+ * „Es gehen die Vier“ (REGELN 4.8, Entwurf 6.2): ein Gebot ohne Bieter. Das zurückliegende Team
+ * hat damit zuletzt „geboten“; gefragt ist der Ansager des gestrichenen Teams, vor der ersten Karte.
+ */
+function withVier(state: HandState): HandState {
+  const vier = vierGehen(state.carry.score, state.rules);
+  if (vier === null) return state;
+  const asked = ansager(state).find((s) => teamOf(s) === vier.team)!;
+  const record: BidRecord = {
+    seat: null,
+    value: vier.value,
+    answer: null,
+    trick: 0,
+    cardsInTrick: 0,
+  };
+  return {
+    ...state,
+    question: { kind: 'vier', value: vier.value, to: [asked] },
+    bidding: {
+      ...state.bidding,
+      lastTeam: (1 - vier.team) as Team,
+      history: [...state.bidding.history, record],
+    },
+  };
 }
 
 function otherAnsager(state: HandState, seat: Seat): Seat {
@@ -341,10 +399,11 @@ function askSchlagtausch(state: HandState, seat: Seat): ActionResult {
   });
 }
 
-function respond(state: HandState, seat: Seat, accept: boolean): ActionResult {
+function respond(state: HandState, seat: Seat, accept: boolean, raise = false): ActionResult {
   const q = state.question;
   if (q === null) return fail('no_question');
   if (!q.to.includes(seat)) return fail('not_asked');
+  if (raise && (q.kind !== 'gebot' || !accept)) return fail('not_allowed');
   const cleared: HandState = { ...state, question: null };
   switch (q.kind) {
     case 'schoenere':
@@ -355,12 +414,87 @@ function respond(state: HandState, seat: Seat, accept: boolean): ActionResult {
           ? { ...cleared, ansage: { ...cleared.ansage, swapped: true }, turn: cleared.dealer }
           : cleared,
       );
-    case 'gebot':
-    case 'vier':
+    case 'gebot': {
+      if (!accept) {
+        // Gehen: Das bietende Team bekommt den Wert vor dem Gebot.
+        return ok(finish(answered(cleared, seat, false), teamOf(q.from), q.value - 1, 'gegangen'));
+      }
+      const held = acceptBid(state, q, seat);
+      if (!raise) return ok(held);
+      return canBid(held, seat) ? bid(held, seat) : fail('illegal_bid');
+    }
+    case 'vier': {
+      const next = answered(cleared, seat, accept);
+      if (accept) return ok({ ...next, bidding: { ...next.bidding, value: q.value } });
+      const other = (1 - teamOf(seat)) as Team;
+      return ok(finish(next, other, state.rules.gestrichenDeclinePoints, 'vierAbgelehnt', q.value));
+    }
     case 'behalten':
-      // Kommen mit W5b (Gebot, Vier) und W4 (Behalten); bis dahin stellt sie der Kern nie.
+      // Kommt mit W4 (bayerisches Abheben); bis dahin stellt der Kern die Frage nie.
       return fail('not_allowed');
   }
+}
+
+/** Trägt die Antwort ins letzte Gebot des Verlaufs ein. */
+function answered(state: HandState, seat: Seat, accept: boolean): HandState {
+  const history = state.bidding.history.map((b, i, all) =>
+    i === all.length - 1 ? { ...b, answer: { seat, accept } } : b,
+  );
+  return { ...state, bidding: { ...state.bidding, history } };
+}
+
+/** Gebot gehalten: Der Rundenwert wird der gebotene Wert, weiter wo unterbrochen wurde. */
+function acceptBid(
+  state: HandState,
+  q: Extract<Question, { kind: 'gebot' }>,
+  seat: Seat,
+): HandState {
+  const next = answered({ ...state, question: null }, seat, true);
+  return { ...next, bidding: { ...next.bidding, value: q.value } };
+}
+
+/** Gebot: +1 auf den Rundenwert, Frage an beide Spieler des anderen Teams. */
+function bid(state: HandState, seat: Seat): ActionResult {
+  if (state.phase !== 'playing') return fail('wrong_phase');
+  if (!canBid(state, seat)) return fail('illegal_bid');
+  const team = teamOf(seat);
+  const value = state.bidding.value + 1;
+  const record: BidRecord = {
+    seat,
+    value,
+    answer: null,
+    trick: state.tricks.length,
+    cardsInTrick: state.currentTrick.cards.length,
+  };
+  return ok({
+    ...state,
+    question: { kind: 'gebot', from: seat, value, to: seatsOf((1 - team) as Team) },
+    bidding: { ...state.bidding, lastTeam: team, history: [...state.bidding.history, record] },
+  });
+}
+
+/** Beendet die Runde ohne weitere Karten (gegangen, Vier abgelehnt). */
+function finish(
+  state: HandState,
+  winner: Team,
+  points: number,
+  reason: HandResult['reason'],
+  value = points,
+): HandState {
+  return {
+    ...state,
+    phase: 'finished',
+    question: null,
+    result: {
+      winner,
+      points,
+      reason,
+      schlag: state.ansage.schlag!,
+      trumpf: state.ansage.trumpf!,
+      tricks: tricksWon(state),
+      value,
+    },
+  };
 }
 
 /**

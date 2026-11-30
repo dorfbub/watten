@@ -3,7 +3,7 @@
  * niemals den vollen Zustand über das Netz, sondern nur `TableView`s. Im Blindwatten sind Schlag
  * und Trumpf ein Geheimnis der beiden Ansager.
  *
- * `handViewFor` seit W5a; `tableViewFor` folgt in W5b.
+ * `handViewFor` seit W5a, `tableViewFor` seit W5b.
  */
 
 import type { Card, Rank, Suit } from './cards';
@@ -26,7 +26,8 @@ import {
 import type { HandSummary } from './log';
 import type { BiddingState, Question } from './questions';
 import type { RuleSet } from './rules';
-import type { MatchState, MatchSummary, PlayerInfo } from './table';
+import { gestrichen } from './match';
+import type { MatchState, MatchSummary, PlayerInfo, TableState } from './table';
 
 type BehaltenQuestion = Extract<Question, { kind: 'behalten' }>;
 
@@ -162,5 +163,24 @@ export function handViewFor(state: HandState, seat: Seat | null): HandView {
     tricksWon: tricksWon(state),
     legalActions: seat === null ? [] : legalActions(state, seat),
     result: state.result,
+  };
+}
+
+/** Die Sicht eines Sitzes auf den ganzen Tisch (`null` = Zuschauer). */
+export function tableViewFor(table: TableState, viewer: Seat | null): TableView {
+  return {
+    you: viewer,
+    rules: table.rules,
+    seats: table.seats.map((p) => (p ? { ...p } : null)),
+    dealer: table.dealer,
+    handNo: table.handNo,
+    match: {
+      ...table.match,
+      score: [table.match.score[0], table.match.score[1]],
+      gestrichen: gestrichen(table.match.score, table.rules.targetScore),
+    },
+    matches: table.matches.map((m) => ({ ...m })),
+    hand: table.hand ? handViewFor(table.hand, viewer) : null,
+    history: table.history.map((h) => ({ ...h })),
   };
 }

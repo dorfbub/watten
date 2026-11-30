@@ -10,6 +10,8 @@ export * from './variants';
 export * from './questions';
 export * from './deal';
 export * from './log';
+export * from './match';
 export * from './table';
+export * from './game';
 export * from './view';
 export * from './bot';

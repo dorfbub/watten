@@ -1,0 +1,80 @@
+/**
+ * Spielschnittstelle für den Host (packages/net, Entwurf 9.1): dieselben fünf Funktionen wie im
+ * Schafkopf-Kern (`core/game.ts`), damit `host.ts` beim Umschalten (W7) unverändert bleibt.
+ */
+
+import { RANKS, SUITS, isCard } from './cards';
+import type { HandState, PlayerAction, Seat } from './hand';
+import { parseRuleOptions, withRuleOptions } from './rules';
+import type { TableState } from './table';
+import { VARIANTS } from './variants';
+import type { HandView } from './view';
+
+const isObject = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null;
+
+/**
+ * Prüft die Form einer Aktion (etwa aus dem Netz) und liefert sie als frisches Objekt mit nur den
+ * bekannten Feldern; `null`, wenn die Form nicht passt. Ob sie erlaubt ist, entscheidet
+ * `applyAction`; einen `seat` übernimmt sie nicht.
+ */
+export function parseAction(raw: unknown): PlayerAction | null {
+  if (!isObject(raw)) return null;
+  switch (raw.type) {
+    case 'schlag':
+      return (RANKS as readonly unknown[]).includes(raw.rank)
+        ? { type: 'schlag', rank: raw.rank as (typeof RANKS)[number] }
+        : null;
+    case 'trumpf':
+      return (SUITS as readonly unknown[]).includes(raw.suit)
+        ? { type: 'trumpf', suit: raw.suit as (typeof SUITS)[number] }
+        : null;
+    case 'schoenere':
+    case 'schlagtausch':
+    case 'bieten':
+    case 'maschine':
+      return { type: raw.type };
+    case 'respond':
+      if (typeof raw.accept !== 'boolean') return null;
+      if (raw.raise !== undefined && typeof raw.raise !== 'boolean') return null;
+      return raw.raise === true
+        ? { type: 'respond', accept: raw.accept, raise: true }
+        : { type: 'respond', accept: raw.accept };
+    case 'play':
+      return isCard(raw.card) ? { type: 'play', card: raw.card } : null;
+    default:
+      return null;
+  }
+}
+
+/** Sitze, die jetzt handeln müssen, damit es weitergeht: die Gefragten oder wer am Zug ist. */
+export function pendingSeats(state: HandState): Seat[] {
+  if (state.phase === 'finished') return [];
+  return state.question ? [...state.question.to] : [state.turn];
+}
+
+/** Notfallzug für einen Bot, der etwas Unerlaubtes liefert: die vorsichtigste erlaubte Aktion. */
+export function fallbackAction(view: HandView): PlayerAction {
+  return view.legalActions[0]!;
+}
+
+/** Watten kennt (noch) kein Wartefenster für Bots (F10). */
+export function holdsBotWindow(): boolean {
+  return false;
+}
+
+/** Ergebnis einer Regeländerung in der Lobby. */
+export interface RuleChange {
+  table: TableState;
+  /** Spieler, deren Platz wegfällt, mit ihrem neuen Platz – beim Watten immer leer (vier Plätze). */
+  moves: { from: Seat; to: Seat }[];
+}
+
+/**
+ * Neue Tischregeln in der Lobby; `options` kommt ungeprüft. `null`, wenn die Werte nicht passen
+ * oder die Variante noch nicht umgesetzt ist (bayerisch bis W4).
+ */
+export function changeRules(table: TableState, options: unknown): RuleChange | null {
+  const parsed = parseRuleOptions(options);
+  if (!parsed || !VARIANTS[parsed.variant]) return null;
+  return { table: { ...table, rules: withRuleOptions(table.rules, parsed) }, moves: [] };
+}

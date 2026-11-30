@@ -174,7 +174,7 @@ describe('Zugeben am Tisch (REGELN 7.2, Z7, Z21, Z22)', () => {
     const s = afterLead();
     expect(s.turn).toBe(2);
     expect(legalCards(s, 2)).toEqual(hands[2]);
-    expect(handViewFor(s, 2).legalActions).toHaveLength(5);
+    expect(handViewFor(s, 2).legalActions.filter((a) => a.type === 'play')).toHaveLength(5);
   });
 
   it('der Ansager muss zugeben und bekommt sonst illegal_card', () => {
@@ -305,11 +305,6 @@ describe('Rundenende', () => {
       'wrong_phase',
     );
   });
-
-  it('Bieten kommt erst mit W5b', () => {
-    const s = playing(dealHand(RULES, DEALER, 1).hands, '9', 'herz');
-    expect(error(s, { seat: 2, type: 'bieten' })).toBe('illegal_bid');
-  });
 });
 
 /** Spielt mit zufälligen erlaubten Karten zu Ende (Seed für die Wahl). */
@@ -323,7 +318,8 @@ function statesUntilFinished(state: HandState, seed: number): HandState[] {
   let s = state;
   while (s.phase !== 'finished') {
     const seat: Seat = s.question ? s.question.to[0]! : s.turn;
-    const options = legalActions(s, seat);
+    // Ohne Bieten: Gebote prüft `suedtirol-bieten.test.ts`.
+    const options = legalActions(s, seat).filter((a) => a.type !== 'bieten');
     const action = options[Math.floor(rng() * options.length)]!;
     s = apply(s, { ...action, seat });
     states.push(s);
@@ -363,9 +359,10 @@ function statesUntilFinishedLogged(state: HandState, seed: number, log: Action[]
   let s = state;
   while (s.phase !== 'finished') {
     // Wer handeln darf: der Gefragte, sonst wer etwas Erlaubtes hat (Ansage: auch Schönere).
-    const seats = [0, 1, 2, 3].filter((x) => legalActions(s, x).length > 0);
+    const noBid = (x: Seat) => legalActions(s, x).filter((a) => a.type !== 'bieten');
+    const seats = [0, 1, 2, 3].filter((x) => noBid(x).length > 0);
     const seat = seats[Math.floor(rng() * seats.length)]!;
-    const options = legalActions(s, seat);
+    const options = noBid(seat);
     const action: Action = { ...options[Math.floor(rng() * options.length)]!, seat };
     s = apply(s, action);
     log.push(action);
