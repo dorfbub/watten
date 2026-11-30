@@ -6,8 +6,8 @@ englisch, Fachbegriffe bleiben deutsch (`schlag`, `trumpf`, `weli`, `bieten`).
 
 **Stand: im Umbau.** Das Repo ist eine Abspaltung von
 [dorfbub/schafkopf](https://github.com/dorfbub/schafkopf). Seit W7 spielt die App Südtiroler Watten:
-Der Kern liegt in `packages/core/src/watten/` (über `@schafkopf/core`), die Bots sind ein
-Zufallsbot. Seit W8 steht der Watten-Tisch (`apps/web/src/ui/table/`, vom Schafkopf-Tisch
+Der Kern liegt in `packages/core/src/watten/` (über `@schafkopf/core`), die Bots spielen
+nach Faustregeln („Normal“, W10). Seit W8 steht der Watten-Tisch (`apps/web/src/ui/table/`, vom Schafkopf-Tisch
 übernommen); den schlichten **Prüftisch** (`ui/PruefTisch.tsx`) gibt es mit `?pruef` weiter.
 Umgebaut wird nach `docs/ARBEITSPAKETE.md`.
 
@@ -33,6 +33,7 @@ Nicht gelöscht, aber aus Typprüfung, Lint, Tests und e2e genommen (`tsconfig.j
 - `docs/ARCHITEKTUR.md` – Aufbau, Schnittstellen, Erweiterungspunkte (beschreibt den Schafkopf-Stand,
   bis die Pakete ihn ersetzen)
 - `docs/BACKLOG.md` – langfristige Themen
+- `docs/STRATEGIEN-WATTEN.md` – Faustregeln für Bot „Normal“ und später den Trainer (Südtirol)
 - `docs/STRATEGIEN.md` – Faustregeln und Didaktik des Trainers (`packages/tutor`, noch Schafkopf)
 
 ## Befehle

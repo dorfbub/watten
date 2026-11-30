@@ -103,7 +103,7 @@ export function LobbySettings({ view, host }: Props) {
             </label>
           ))}
         </div>
-        <p className="hint">{T.botStrengthHint}</p>
+        <p className="hint">{T.botStrengthHint[current.botStrength]}</p>
       </fieldset>
     </div>
   );

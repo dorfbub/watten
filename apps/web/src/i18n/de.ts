@@ -234,7 +234,12 @@ export const RULES_TEXT = {
     normal: 'Normal',
     stark: 'Stark',
   } satisfies Record<BotStrength, string>,
-  botStrengthHint: 'Im Aufbau: Bis „Normal“ und „Stark“ fertig sind, spielen alle Bots zufällig.',
+  botStrengthHint: {
+    anfaenger: 'Spielt zufällig, was erlaubt ist – gut zum Kennenlernen.',
+    normal:
+      'Spielt nach Faustregeln: sagt an, was er hat, sticht billig, bietet mit sicherer Runde.',
+    stark: 'Im Aufbau: spielt vorerst wie „Normal“.',
+  } satisfies Record<BotStrength, string>,
   cardSet: 'Kartenbild',
   cardSetHint: 'Gilt für alle am Tisch. Zum Watten braucht es ein Blatt mit Weli.',
   cardSetDraft: (own: number, total: number) =>
