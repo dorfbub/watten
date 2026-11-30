@@ -177,7 +177,8 @@ Alles in `packages/core/src/watten/`, erreichbar über `@schafkopf/core/watten`,
   Vier“ als Gebot ohne Bieter (`gestrichenBid`, `gestrichenMinLead`, `gestrichenDeclinePoints`).
   Tisch mit Partie (`table.ts`, `match.ts`): Spielstand je Team bis zum Spielziel, neue Partie mit
   0:0 nach dem Partieende (F7), `HandLog`/`replay`, Zusammenfassungen. Spielschnittstelle
-  `watten/game.ts` (`parseAction`, `pendingSeats`, `fallbackAction`, `holdsBotWindow`).
+  `watten/game.ts` mit allen fünf Funktionen, die `host.ts` seit W2b nutzt (`parseAction`,
+  `pendingSeats`, `fallbackAction`, `holdsBotWindow`, `changeRules`).
 - **Abnahme:** Tabellen-Tests P1–P19, P21, P22; Gleichzeitigkeit im Kern (Karte bei offener Frage,
   zweite Antwort, zweites Gebot); ganze Partien per Seed mit zufälligen erlaubten Aktionen samt
   Bieten, `replay` ergibt denselben Zustand.
