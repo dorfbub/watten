@@ -31,25 +31,36 @@ import {
  * dort stehen hier als Kommentar an der Stelle, die sie umsetzt. Er sieht nur seine `HandView`
  * und merkt sich, welche Karten er hat fallen sehen.
  */
+/**
+ * Gedächtnis für gefallene Karten einer Runde. Eine neue Runde erkennt es am Geber (er wandert
+ * jede Runde weiter) – nicht daran, ob der Bot zu Rundenbeginn gefragt wurde, das wird er oft nicht.
+ */
+export function createCardMemory() {
+  let seen = new Set<Card>();
+  let dealer: Seat | null = null;
+  return {
+    update(view: HandView): Set<Card> {
+      if (view.dealer !== dealer) {
+        seen = new Set();
+        dealer = view.dealer;
+      }
+      for (const c of view.currentTrick.cards) seen.add(c);
+      for (const c of view.lastTrick?.cards ?? []) seen.add(c);
+      for (const c of view.openFirstTrick?.cards ?? []) seen.add(c);
+      return seen;
+    },
+  };
+}
+
 export function createNormalBot(seed: SeedInput): Bot {
   // Der Seed hält die Schnittstelle gleich mit den anderen Bots; „Normal“ entscheidet bisher
   // ohne Zufall.
   void seed;
-  /** In dieser Runde gesehene Karten (laufender, letzter, offener erster Stich). */
-  let seen = new Set<Card>();
-
-  function remember(view: HandView): void {
-    const tricks = view.tricksWon[0] + view.tricksWon[1];
-    // Neue Runde: noch kein Stich und keine Karte gefallen.
-    if (tricks === 0 && view.currentTrick.cards.length === 0) seen = new Set();
-    for (const c of view.currentTrick.cards) seen.add(c);
-    for (const c of view.lastTrick?.cards ?? []) seen.add(c);
-    for (const c of view.openFirstTrick?.cards ?? []) seen.add(c);
-  }
+  const memory = createCardMemory();
 
   return {
     decide(view: HandView, rules: RuleSet = DEFAULT_RULES): PlayerAction {
-      remember(view);
+      const seen = memory.update(view);
       const action = choose(view, rules, seen);
       // Nie etwas Unerlaubtes: Was die Heuristik vorschlägt, muss in `legalActions` stehen.
       const legal = view.legalActions.find((a) => JSON.stringify(a) === JSON.stringify(action));
@@ -223,7 +234,7 @@ export function winChance(view: HandView, rules: RuleSet, seen: Set<Card>): numb
  * Den eigenen Sitz leitet der Bot aus der Rolle ab: Vorhand = Geber + 1, Abheber = Geber − 1,
  * Partner des Gebers = Geber + 2.
  */
-function seatOf(view: HandView): Seat | null {
+export function seatOf(view: HandView): Seat | null {
   const offset = { geber: 0, vorhand: 1, partnerGeber: 2, abheber: 3 } as const;
   return view.role === null ? null : (view.dealer + offset[view.role]) % SEATS;
 }
