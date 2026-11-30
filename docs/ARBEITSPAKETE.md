@@ -41,7 +41,7 @@ gemergt statt geteilt werden.
 | später | Ausbau (Backlog)                | W14–W17        |
 
 Abhängigkeiten: W0 und W1 parallel; W1 → W2 → W3 → W5 → W4 (Südtiroler zuerst; parallel möglich, berühren aber
-dieselbe Rangfolge – besser nacheinander) → W6. W7 braucht W2 und W4. W8 braucht W7. W9 braucht W6.
+dieselbe Rangfolge – besser nacheinander) → W6. W7 braucht W2 und W5. W8 braucht W7. W9 braucht W6.
 W10 braucht W4/W5, W11 braucht W10. W12 nach W8.
 
 ## Welches Modell für welches Paket
