@@ -169,6 +169,16 @@ Alles in `packages/core/src/watten/`, erreichbar über `@schafkopf/core/watten`,
   `HandResult`. Registry `VARIANTS` mit dem Eintrag `suedtirol`.
 - **Abnahme:** Tabellen-Tests R1–R28 und Z1–Z22 aus REGELN 7; Test „Sicht eines Blinden gleich bis
   auf Schlag und Trumpf“; Runden per Seed bis zum Ende ohne Fehler (noch ohne Bieten).
+- **Stand (30.11.2026, erledigt auf Branch `w5a-ansage-stich`):** `watten/variants.ts`
+  (`VARIANTS.suedtirol`: Rangfolge `tier`/`trickWinner`, Guate, Rechter, Weli, Zugeben
+  `legalCards`), `hand.ts` (Ansage, Schönere und Schlagtausch als Rückfrage, Stiche, Rundenende,
+  `legalActions`, `legalCards`, `isKnowing`), `view.ts` (`handViewFor` nach Entwurf 7.2). Tests:
+  `test/watten/suedtirol-tabellen.test.ts` (R1–R28, Z1–Z20 ohne Z7), `suedtirol-runde.test.ts`
+  (Z7, Z21, Z22, Ansage, Rückfragen, Sichten samt Blind-Gleichheit, erster Stich offen, 300 Runden
+  per Seed mit `replay`). Entscheidungen im Sinne von REGELN/Entwurf: Ein angenommener Schlagtausch
+  bleibt nach einer späteren Schönere bestehen; die Schönere mischt mit einem aus dem Seed
+  abgeleiteten Seed (je Schönere ein anderer); `bieten` wird bis W5b mit `illegal_bid` abgelehnt;
+  `VARIANTS` ist bis W4 nur teilweise belegt (`variantOf` wirft für `bayerisch`).
 
 ### W5b · Südtirol: Bieten und Partie
 

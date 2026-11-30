@@ -3,18 +3,25 @@
  * niemals den vollen Zustand über das Netz, sondern nur `TableView`s. Im Blindwatten sind Schlag
  * und Trumpf ein Geheimnis der beiden Ansager.
  *
- * Hier stehen vorerst nur die Typen; `handViewFor` folgt in W5a, `tableViewFor` in W5b.
+ * `handViewFor` seit W5a; `tableViewFor` folgt in W5b.
  */
 
 import type { Card, Rank, Suit } from './cards';
-import type {
-  AnsageState,
-  CompletedTrick,
-  HandPhase,
-  HandResult,
-  PlayerAction,
-  Seat,
-  Trick,
+import {
+  type AnsageState,
+  type CompletedTrick,
+  type HandPhase,
+  type HandResult,
+  type HandState,
+  type PlayerAction,
+  type Seat,
+  type Trick,
+  SEATS,
+  forehand,
+  isAnsager,
+  isKnowing,
+  legalActions,
+  tricksWon,
 } from './hand';
 import type { HandSummary } from './log';
 import type { BiddingState, Question } from './questions';
@@ -91,4 +98,69 @@ export interface TableView {
   hand: HandView | null;
   /** Fertige Runden, älteste zuerst – ohne Karten. */
   history: HandSummary[];
+}
+
+/** Rolle eines Sitzes in der Runde: Vorhand links vom Geber, Abheber rechts von ihm. */
+export function roleOf(state: Pick<HandState, 'dealer'>, seat: Seat): HandView['role'] {
+  if (seat === forehand(state)) return 'vorhand';
+  if (seat === state.dealer) return 'geber';
+  if (seat === (state.dealer + SEATS - 1) % SEATS) return 'abheber';
+  return 'partnerGeber';
+}
+
+function questionViewFor(q: Question | null, seat: Seat | null): QuestionView | null {
+  if (q === null) return null;
+  if (q.kind !== 'behalten') return q;
+  return { ...q, card: seat !== null && q.to.includes(seat) ? q.card : null };
+}
+
+/**
+ * Die Sicht eines Sitzes (`null` = Zuschauer) nach Entwurf 7.2. Im Blindwatten stehen Schlag und
+ * Trumpf nur bei den Ansagern; ein blinder Sitz bekommt nichts, woraus sie sich ablesen ließen
+ * (keine eingeschränkte Kartenliste, keine Markierung, keinen Führenden im laufenden Stich).
+ */
+export function handViewFor(state: HandState, seat: Seat | null): HandView {
+  const finished = state.phase === 'finished';
+  const knows = finished || (seat !== null && isKnowing(state, seat));
+  const { rules, ansage, tricks, currentTrick } = state;
+  // Bis die Ansage fertig ist, sehen nur die Ansager ihre Karten (REGELN 3.2).
+  const seesHand =
+    seat !== null && (state.phase === 'playing' || finished || isAnsager(state, seat));
+  const geberSeesStock = seat === state.dealer && rules.dealerSeesStock;
+  const role = seat === null ? null : roleOf(state, seat);
+  const lastTrick = currentTrick.cards.length === 0 ? (tricks.at(-1) ?? null) : null;
+  const firstStaysOpen = rules.blind && rules.ersterStichOffen && tricks.length === 1;
+  return {
+    phase: state.phase,
+    dealer: state.dealer,
+    turn: state.turn,
+    hand: seesHand ? [...state.hands[seat]!] : [],
+    handSizes: state.hands.map((h) => h.length),
+    role,
+    knows,
+    schlag: knows ? ansage.schlag : null,
+    trumpf: knows ? ansage.trumpf : null,
+    ansage: {
+      step: ansage.step,
+      schlagSaid: ansage.schlag !== null,
+      trumpfSaid: ansage.trumpf !== null,
+      swapped: ansage.swapped,
+      schoenereBy: [...ansage.schoenereBy],
+    },
+    cutCard: role === 'abheber' || geberSeesStock ? state.cutCard : null,
+    stockTop: geberSeesStock ? (state.stock[0] ?? null) : null,
+    keptBy: state.kept.map((k) => k.seat),
+    question: questionViewFor(state.question, seat),
+    bidding: {
+      ...state.bidding,
+      history: state.bidding.history.map((b) => ({ ...b })),
+    },
+    currentTrick: { leader: currentTrick.leader, cards: [...currentTrick.cards] },
+    lastTrick,
+    openFirstTrick: firstStaysOpen ? tricks[0]! : null,
+    tricks: finished ? tricks.map((t) => ({ ...t, cards: [...t.cards] })) : null,
+    tricksWon: tricksWon(state),
+    legalActions: seat === null ? [] : legalActions(state, seat),
+    result: state.result,
+  };
 }
