@@ -231,6 +231,54 @@ export const RULES_TEXT = {
     `Entwurf: ${own} von ${total} Karten im neuen Bild, die übrigen bayerisch.`,
   cardSetPreview: (name: string) => `Vorschau ${name}: Herz-Ober, Eichel-Ass, Rücken`,
   guestHint: 'So wird an diesem Tisch gespielt. Der Gastgeber kann das vor dem Start ändern.',
+  // Südtiroler Optionen (W6, REGELN 6)
+  suedtirolTitle: 'Südtiroler Regeln',
+  ansageGroup: 'Ansage',
+  bietenGroup: 'Bieten',
+  rangGroup: 'Guate und Weli',
+  gestrichenGroup: 'Gestrichen',
+  options: {
+    schoenere: ['Schönere', 'Ein Ansager darf neue Karten für beide Ansager verlangen.'],
+    schlagtausch: ['Schlagtausch', 'Die Vorhand darf den Geber den Schlag ansagen lassen.'],
+    dealerSeesStock: [
+      'Geber sieht den Stapel',
+      'Der Geber sieht oberste und unterste Karte des Reststapels.',
+    ],
+    allowNichts: [
+      '„Nichts“ ansagen',
+      'Kein Schlag oder kein Trumpf – folgt, sobald die Regel geklärt ist.',
+    ],
+    ersterStichOffen: [
+      'Erster Stich bleibt offen',
+      'Bis der zweite Stich fertig ist, darf jeder nachsehen.',
+    ],
+    bidOnlyOnTurn: [
+      'Bieten nur, wenn das eigene Team dran ist',
+      'Sonst darf jederzeit geboten werden.',
+    ],
+    zugebenAufGuaten: [
+      'Guate zwingt zum Zugeben',
+      'Wird der Guate ausgespielt, müssen die Wissenden Trumpf geben.',
+    ],
+    weliAlwaysTrump: [
+      'Weli ist immer Trumpf',
+      'Die Weli zählt als kleinster Trumpf statt als kleinste Schellen.',
+    ],
+    weliGuate: ['Guate bei Schlag Weli', 'Bei Schlag Weli ist die Trumpf-Sieben der Guate.'],
+  } as const,
+  guateZuSchellenAss: 'Guate bei Schlag Ass, Trumpf Schellen',
+  guateZuSchellenAssName: { sieben: 'Schellen-Sieben', weli: 'Weli' } as const,
+  gestrichenBid: 'Wenn ein Team gestrichen ist',
+  gestrichenBidName: (v: 'aus' | 3 | 4) =>
+    v === 'aus' ? 'nichts Besonderes' : `es gehen die ${v === 4 ? 'Vier' : 'Drei'}`,
+  gestrichenMinLead: 'ab Vorsprung',
+  gestrichenMinLeadHint: (n: number) =>
+    n === 0
+      ? 'immer, sobald genau ein Team gestrichen ist'
+      : `erst, wenn das andere Team ${n} Punkte zurückliegt`,
+  gestrichenDeclinePoints: 'Lehnt das gestrichene Team ab, bekommt das andere',
+  pointsName: (n: number) => (n === 1 ? '1 Punkt' : `${n} Punkte`),
+  invalidLead: 'Bitte eine ganze Zahl von 0 bis 14 eingeben.',
   yes: 'ja',
   no: 'nein',
 } as const;

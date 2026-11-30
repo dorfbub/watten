@@ -283,6 +283,15 @@ Alles in `packages/core/src/watten/`, erreichbar über `@schafkopf/core/watten`,
   und Kritische im Südtiroler Spiel kommen erst mit W15; die bayerischen Optionen mit W4.
 - **Abnahme:** jede Option mit Test im Kern und in der Lobby; Protokollversion erhöht.
 
+- **Stand (30.11.2026, Zwischenstand auf Branch `w6-optionen-suedtirol`):** Alle Südtiroler
+  Optionen außer `allowNichts` sind in der Lobby einstellbar (Ansage, Guate und Weli, Bieten,
+  gestrichen samt Zahlenfeld) und stehen in der Regel-Übersicht; der Host prüft sie mit
+  `parseRuleOptions`. Der Kern konnte sie schon (W5a/W5b), neu ist ein Test für
+  `gestrichenMinLead`; e2e `optionen.spec.ts` stellt jede Option um und prüft die Sicht des Gastes.
+  **Offen:** „Nichts ansagen“ – die Quellen regeln nicht, was dann sticht und wer zugeben muss;
+  Vorschläge A22–A26 in REGELN 9 warten auf Lukas. Danach Kern-Logik, Tests, Lobby-Schalter und
+  `PROTOCOL_VERSION` 21.
+
 ## Stufe 3 – Bayerisch
 
 ### W4 · Kern bayerisch

@@ -1,4 +1,5 @@
 import type { RuleSet } from '@schafkopf/core';
+import { Fragment } from 'react';
 import { RULES_TEXT as T } from '../i18n/de';
 import { cardTheme } from './cardTheme';
 import { CardSetPreview } from './CardSetPreview';
@@ -14,6 +15,7 @@ export function RulesSummary({ rules }: { rules: RuleSet }) {
       </dd>
       <dt>{T.targetScore}</dt>
       <dd>{T.targetScoreName(rules.targetScore)}</dd>
+      {rules.variant === 'suedtirol' && <SuedtirolRules rules={rules} />}
       <dt>{T.botStrength}</dt>
       <dd>{T.botStrengthName[rules.botStrength]}</dd>
       <dt>{T.cardSet}</dt>
@@ -22,5 +24,41 @@ export function RulesSummary({ rules }: { rules: RuleSet }) {
         <CardSetPreview theme={theme} />
       </dd>
     </dl>
+  );
+}
+
+const TOGGLES = [
+  'schoenere',
+  'schlagtausch',
+  'dealerSeesStock',
+  'ersterStichOffen',
+  'bidOnlyOnTurn',
+  'zugebenAufGuaten',
+  'weliAlwaysTrump',
+  'weliGuate',
+] as const;
+
+/** Die Südtiroler Optionen (W6) zum Lesen. */
+function SuedtirolRules({ rules }: { rules: RuleSet }) {
+  const yesNo = (b: boolean) => (b ? T.yes : T.no);
+  return (
+    <>
+      {TOGGLES.map((key) => (
+        <Fragment key={key}>
+          <dt>{T.options[key][0]}</dt>
+          <dd>{yesNo(rules[key])}</dd>
+        </Fragment>
+      ))}
+      <dt>{T.guateZuSchellenAss}</dt>
+      <dd>{T.guateZuSchellenAssName[rules.guateZuSchellenAss]}</dd>
+      <dt>{T.gestrichenBid}</dt>
+      <dd>
+        {T.gestrichenBidName(rules.gestrichenBid)}
+        {rules.gestrichenBid !== 'aus' &&
+          ` (${T.gestrichenMinLeadHint(rules.gestrichenMinLead)}; abgelehnt: ${T.pointsName(
+            rules.gestrichenDeclinePoints,
+          )})`}
+      </dd>
+    </>
   );
 }
