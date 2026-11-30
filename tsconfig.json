@@ -23,11 +23,12 @@
     "playwright.config.ts",
     "e2e"
   ],
-  // Abgeklemmt seit W7 (docs/entwurf-kern.md, 10.3): Tutor bis W16, Schafkopf-Tisch bis W8.
+  // Abgeklemmt seit W7 (docs/entwurf-kern.md, 10.3): Tutor bis W16 samt Trainer-Ecke, Texten und
+  // Tischprobe (sie zeigt Schafkopf-Szenen).
   "exclude": [
     "packages/tutor",
     "apps/web/src/tutor",
-    "apps/web/src/ui/table",
+    "apps/web/src/ui/table/Tutor.tsx",
     "apps/web/src/muster/Tischprobe.tsx",
     "apps/web/src/i18n/schafkopf.ts",
     "e2e/abgeklemmt"

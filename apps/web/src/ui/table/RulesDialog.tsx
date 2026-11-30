@@ -1,6 +1,6 @@
 import type { RuleSet } from '@schafkopf/core';
 import { useEffect, useRef } from 'react';
-import { RULES_TEXT as T } from '../../i18n/schafkopf';
+import { RULES_TEXT as T } from '../../i18n/de';
 import { Button, Dialog } from '../kit';
 import { RulesSummary } from '../RulesSummary';
 

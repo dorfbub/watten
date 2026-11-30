@@ -12,8 +12,8 @@ interface Props {
 
 /**
  * Tischregeln des Gastgebers in der Lobby; jede gültige Änderung gilt sofort für alle. Seit W7
- * Watten, vorerst nur Spielziel, Kartenbild und Spielstärke. Variante folgt mit W8/W9, die
- * Südtiroler Optionen mit W6.
+ * Watten: Spielart (vorerst nur Südtirol, zur Ansicht), Spielziel, Kartenbild und Spielstärke.
+ * Bayerisch kommt mit W4/W9, die Südtiroler Optionen mit W6.
  */
 export function LobbySettings({ view, host }: Props) {
   const current: RuleOptions = view.rules;
@@ -25,6 +25,13 @@ export function LobbySettings({ view, host }: Props) {
 
   return (
     <div className="regeln-einstellung">
+      <fieldset className="regeln-einstellung__gruppe">
+        <legend>{T.variant}</legend>
+        <p className="hint">
+          {T.variantName[current.variant]}, {current.blind ? T.blind : T.open}. {T.variantLater}
+        </p>
+      </fieldset>
+
       <fieldset className="regeln-einstellung__gruppe">
         <legend>{T.targetScore}</legend>
         <div className="row">

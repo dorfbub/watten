@@ -249,7 +249,9 @@
   font-size: var(--text-lg);
   font-weight: var(--weight-display);
   line-height: var(--leading-tight);
-  overflow-wrap: break-word;
+  /* Nicht breiter als der Platz: ein langes Wort („Lengschwendtner“) bricht notfalls mitten drin. */
+  max-width: 100%;
+  overflow-wrap: anywhere;
   hyphens: auto;
   /* Lange Namen kürzen: höchstens zwei Zeilen, der Rest als „…“ (voller Name im Tooltip). */
   display: -webkit-box;

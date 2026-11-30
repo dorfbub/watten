@@ -1,7 +1,7 @@
 /**
- * Abgeklemmt seit W7: e2e-Helfer des Schafkopf-Tisches für die Tests in diesem Ordner. Die Tests
- * kommen mit dem Watten-Tisch (W8) bzw. dem Tutor (W16) zurück; Playwright, Typprüfung und Lint
- * lassen den Ordner bis dahin aus.
+ * Abgeklemmt seit W7: e2e-Helfer des Schafkopf-Tisches für die Trainer-Tests in diesem Ordner.
+ * Sie kommen mit dem Tutor (W16) zurück; Playwright, Typprüfung und Lint lassen den Ordner bis
+ * dahin aus.
  */
 import { type BrowserContext, type Page, expect } from '@playwright/test';
 

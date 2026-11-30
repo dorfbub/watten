@@ -1,6 +1,7 @@
 import type { TableView } from '@schafkopf/core';
 import type { AbsentSeatInfo, ClientSession, HostSession } from '@schafkopf/net';
 import { PruefTisch } from './PruefTisch';
+import { TableBoard } from './table/TableBoard';
 
 interface Props {
   view: TableView;
@@ -11,19 +12,26 @@ interface Props {
 }
 
 /**
- * Verbindet den Spieltisch mit der Sitzung. Seit W7 ist das der Prüftisch; der Schafkopf-Tisch
- * unter `ui/table/` ist abgeklemmt und wird in W8 zum Watten-Tisch umgebaut. Der Trainer (T2)
- * kommt in W16 zurück.
+ * Den schlichten Prüftisch aus W7 gibt es weiter mit `?pruef` in der Adresse – für e2e-Tests und
+ * zum Nachsehen, was genau in der eigenen Sicht steht.
+ */
+const PRUEF = typeof location !== 'undefined' && new URLSearchParams(location.search).has('pruef');
+
+/**
+ * Verbindet den Spieltisch mit der Sitzung; Aufbau und Stile unter `ui/table/`. Der Trainer (T2)
+ * kommt mit W16 für Watten zurück.
  */
 export function Table({ view, client, host, absent, onLeave }: Props) {
+  const common = {
+    view,
+    onAct: client.act.bind(client),
+    onNext: host ? () => host.nextHand() : null,
+    onLeave,
+    absent,
+    onStandInNow: host ? (seat: number) => host.standInNow(seat) : null,
+  };
+  if (PRUEF) return <PruefTisch {...common} />;
   return (
-    <PruefTisch
-      view={view}
-      onAct={(action) => client.act(action)}
-      onNext={host ? () => host.nextHand() : null}
-      onLeave={onLeave}
-      absent={absent}
-      onStandInNow={host ? (seat) => host.standInNow(seat) : null}
-    />
+    <TableBoard {...common} onReplaceWithBot={host ? (seat) => host.replaceWithBot(seat) : null} />
   );
 }

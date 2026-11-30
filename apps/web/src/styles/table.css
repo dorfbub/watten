@@ -1789,3 +1789,254 @@ th.abend__nr,
     max-width: 3.6rem;
   }
 }
+
+/* ======================================================================
+ * Watten (W8): Spielstand, offener erster Stich, Abhebekarte, Markierungen,
+ * verdeckte Hand bis zur Ansage, Schlag-Auswahl, Frage-Leiste, Strichliste.
+ * ====================================================================== */
+
+/* ---------- Spielstand in der Leiste ---------- */
+
+.spielstand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.spielstand__team {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+}
+
+.spielstand__name {
+  font-size: var(--text-xs);
+  color: var(--color-on-felt-muted);
+}
+
+.spielstand__punkte {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-display);
+}
+
+.spielstand__team--du .spielstand__punkte {
+  color: var(--color-brass);
+}
+
+.spielstand__ziel {
+  font-size: var(--text-xs);
+  color: var(--color-on-felt-muted);
+}
+
+.spielstand__gestrichen {
+  font-size: var(--text-xs);
+}
+
+/* ---------- Offener erster Stich (Blindwatten) ---------- */
+
+.erster-stich {
+  --erster-card-w: calc(var(--trick-card-w) * 0.5);
+  position: absolute;
+  left: 11%;
+  bottom: 7%;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-2) var(--space-1);
+  border: var(--border-thin) solid var(--color-felt-line);
+  border-radius: var(--radius-md);
+  background: var(--color-felt-raised);
+  animation: einblenden var(--duration-slow) var(--ease-out) both;
+}
+
+.erster-stich__titel {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-on-felt-muted);
+  white-space: nowrap;
+}
+
+.erster-stich__karten {
+  display: flex;
+}
+
+.erster-stich__karte + .erster-stich__karte {
+  margin-left: calc(var(--erster-card-w) * -0.35);
+}
+
+.erster-stich .card {
+  --card-w: var(--erster-card-w);
+  box-shadow: var(--shadow-card);
+}
+
+.erster-stich .card--won {
+  box-shadow:
+    0 0 0 var(--border-medium) var(--color-brass),
+    var(--shadow-card);
+}
+
+@container tisch (aspect-ratio < 1) {
+  .erster-stich {
+    left: var(--space-3);
+    bottom: var(--space-3);
+  }
+}
+
+@container tisch (max-height: 18rem) {
+  .erster-stich {
+    --erster-card-w: calc(var(--trick-card-w) * 0.42);
+    left: var(--space-2);
+    bottom: var(--space-1);
+  }
+}
+
+/* ---------- Abhebekarte: dreht sich beim Erscheinen um ---------- */
+
+.abheben {
+  position: absolute;
+  right: 11%;
+  bottom: 7%;
+  z-index: 2;
+  display: flex;
+  gap: var(--space-2);
+}
+
+.abheben__karte {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-on-felt-muted);
+  animation: umdrehen var(--duration-slow) var(--ease-out) both;
+}
+
+.abheben .card {
+  --card-w: calc(var(--trick-card-w) * 0.6);
+  box-shadow: var(--shadow-card);
+}
+
+@container tisch (aspect-ratio < 1) {
+  .abheben {
+    right: var(--space-3);
+    bottom: var(--space-3);
+  }
+}
+
+/* Nur `scale`, nicht `transform`: der Fächer der Hand hängt an `transform`. */
+@keyframes umdrehen {
+  from {
+    scale: 0.05 1;
+    opacity: 0;
+  }
+}
+
+/* ---------- Eigene Hand: verdeckt, bis die Ansage fertig ist; dann umdrehen ---------- */
+
+.hand--offen .hand__platz {
+  animation: umdrehen var(--duration-slow) var(--ease-out) both;
+  animation-delay: calc(var(--i) * 40ms);
+}
+
+.hand--verdeckt .card {
+  --card-w: var(--hand-card-w);
+}
+
+/* Markierung für Wissende: Guate, Rechter, Schlag – unter der Karte, die Karte bleibt, wie sie ist. */
+.hand__platz {
+  position: relative;
+}
+
+.hand__marke {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--space-1) * -1);
+  translate: -50% -100%;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--color-brass);
+  color: var(--color-on-paper);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  line-height: 1.5;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.hand__platz--schlag .hand__marke {
+  background: var(--color-paper);
+}
+
+/* ---------- Ansage: neun Schläge als kleine Karten ---------- */
+
+.ansage__wahl--schlag {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+}
+
+.ansage__wahl--schlag .wahl {
+  flex-direction: column;
+}
+
+.wahl__karte .card {
+  --card-w: 2.4rem;
+}
+
+.ansage__text {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+}
+
+/* Bieten: der Platz bleibt, auch wenn es gerade nicht geht. */
+.eigen__bieten--aus {
+  visibility: hidden;
+}
+
+/* ---------- Frage-Leiste ---------- */
+
+.tisch .dialog.frage {
+  max-width: min(28rem, 92cqw);
+}
+
+.frage:not(.frage--gefragt) {
+  opacity: 0.95;
+}
+
+/* ---------- Strichliste ---------- */
+
+.abend__wer {
+  display: block;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-regular);
+  color: var(--color-on-paper-muted);
+}
+
+.striche {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-right: var(--space-2);
+  font-family: var(--font-display);
+  letter-spacing: 0.05em;
+}
+
+.striche__fuenf {
+  text-decoration: line-through;
+}
+
+.ergebnis__partie {
+  margin: var(--space-3) 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .abheben__karte,
+  .hand--offen .hand__platz,
+  .erster-stich {
+    animation: none;
+  }
+}

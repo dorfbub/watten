@@ -7,7 +7,8 @@ englisch, Fachbegriffe bleiben deutsch (`schlag`, `trumpf`, `weli`, `bieten`).
 **Stand: im Umbau.** Das Repo ist eine Abspaltung von
 [dorfbub/schafkopf](https://github.com/dorfbub/schafkopf). Seit W7 spielt die App Südtiroler Watten:
 Der Kern liegt in `packages/core/src/watten/` (über `@schafkopf/core`), die Bots sind ein
-Zufallsbot, am Tisch steht ein schlichter **Prüftisch** (`apps/web/src/ui/PruefTisch.tsx`).
+Zufallsbot. Seit W8 steht der Watten-Tisch (`apps/web/src/ui/table/`, vom Schafkopf-Tisch
+übernommen); den schlichten **Prüftisch** (`ui/PruefTisch.tsx`) gibt es mit `?pruef` weiter.
 Umgebaut wird nach `docs/ARBEITSPAKETE.md`.
 
 ## Abgeklemmt seit W7
@@ -15,11 +16,9 @@ Umgebaut wird nach `docs/ARBEITSPAKETE.md`.
 Nicht gelöscht, aber aus Typprüfung, Lint, Tests und e2e genommen (`tsconfig.json`,
 `eslint.config.js`, `vitest.config.ts`, `playwright.config.ts`):
 
-| Was                         | Ort                                                                      | Kommt zurück mit  |
-| --------------------------- | ------------------------------------------------------------------------ | ----------------- |
-| Schafkopf-Tisch             | `apps/web/src/ui/table/`, `muster/Tischprobe.tsx`, `i18n/schafkopf.ts`   | W8 (Watten-Tisch) |
-| Tests des Schafkopf-Tisches | `e2e/abgeklemmt/`                                                        | W8                |
-| Trainer                     | `packages/tutor`, `apps/web/src/tutor`, `e2e/abgeklemmt/trainer.spec.ts` | W16               |
+| Was     | Ort                                                                                                                                                      | Kommt zurück mit |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| Trainer | `packages/tutor`, `apps/web/src/tutor`, `ui/table/Tutor.tsx`, `i18n/schafkopf.ts` (Texte), `muster/Tischprobe.tsx` (Schafkopf-Szenen), `e2e/abgeklemmt/` | W16              |
 
 - Nichts im Prüfumfang darf aus diesen Orten importieren, sonst prüft `tsc` sie doch mit.
 - Schafkopf-Kern und Schafkopf-Bots sind gelöscht; sie liegen im Upstream.
