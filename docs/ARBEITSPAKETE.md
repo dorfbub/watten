@@ -329,6 +329,16 @@ Alles in `packages/core/src/watten/`, erreichbar über `@schafkopf/core/watten`,
   `Math.random`, wie im Schafkopf.
 - **Abnahme:** gewinnt gepaart deutlich gegen Zufall; nie eine verbotene Aktion (1000 Spiele je
   Variante).
+- **Stand (30.11.2026, erledigt auf Branch `w10-bot-normal`, Südtirol):** Faustregeln hergeleitet
+  und in [STRATEGIEN-WATTEN.md](STRATEGIEN-WATTEN.md) beschrieben (Quellen dazu sind dünn, gemessen
+  wird mit W11/W16). `normalBot.ts` setzt sie um: Schlag nach den meisten Karten (Weli doppelt),
+  Trumpf nach eigenem Rechten/Guaten, Schönere nur bei schwachem Blatt, Halten ab
+  1/(2·Wert), Vier nach Ablehnungspunkten, Bieten bei fast sicherer Runde (höchstens bis 5),
+  billig stechen, Partner vorn → schwach, Trumpf ziehen mit Guatem/Rechtem, Partnerstich; Blinde
+  spielen hoch bzw. klein nach dem Partner und vermuten den Schlag aus dem offenen ersten Stich.
+  „Anfänger“ = Zufallsbot, „Normal“ und vorerst „Stark“ = Faustregeln. Messung: 500 Partienpaare
+  gegen den Zufall, 98 % der Partien, +2,0 Punkte je Runde; 4 × 1000 Runden in verschiedenen
+  Regelvarianten ohne verbotene Aktion. Bayerisch folgt nach W4.
 
 ### W11 · Bot „Stark“
 
