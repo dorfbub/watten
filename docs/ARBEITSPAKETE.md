@@ -83,6 +83,10 @@ Sonnet für klar beschriebene Umsetzung.
   „Annahmen“ und geht als Frage an Lukas (siehe unten).
 - **Abnahme:** Regeln vollständig genug, dass W4/W5 ohne Raten Tests schreiben können; Liste der
   Optionen mit Standardwerten; Lukas hat die offenen Fragen beantwortet.
+- **Stand (30.11.2026):** [REGELN.md](REGELN.md) neu geschrieben: gemeinsamer Teil, Südtirol
+  (blind) ausführlich, bayerisch, 20 Optionen mit Standardwerten, Testtabellen (Rangfolge,
+  Zugeben, Trumpf oder Kritisch, Bieten/Punkte). Offen: Antworten von Lukas auf die Annahmen
+  A1–A21.
 
 ### W2 · Entwurf der Watten-Schnittstellen
 
