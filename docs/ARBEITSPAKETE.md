@@ -345,6 +345,14 @@ Alles in `packages/core/src/watten/`, erreichbar über `@schafkopf/core/watten`,
 - **Umfang:** Suche über mögliche Verteilungen wie „Stark“ im Schafkopf (PIMC); Bieten mit Bluff in
   Maßen; Gewichtung nach Ansage und Bieten.
 - **Abnahme:** gepaart signifikant besser als „Normal“; Entscheidung im Browser unter 300 ms.
+- **Stand (30.11.2026, erledigt auf Branch `w11-bot-stark`, Südtirol):** `strongBot.ts` mit Suche
+  über Verteilungen (Blinde ziehen auch Schlag und Trumpf, passend zu gesehenen Stichen),
+  `playout.ts` zum schnellen Durchspielen, Ziel = Gewinnchance der Runde; Bieten nach gerechneter
+  Chance (ab 60 % selbst bieten, Bluff 3 %). Messung: gegen „Normal“ 70,5 % der Partien (100
+  Partienpaare), +0,73 Punkte je Runde; Entscheidung im Schnitt wenige ms, Zeitbudget im Browser
+  200 ms. Dabei behoben: Das Kartengedächtnis von „Normal“ setzte sich nur zurück, wenn der Bot zu
+  Rundenbeginn gefragt wurde; jetzt erkennt es die neue Runde am Geberwechsel. Gewichtete
+  Verteilungen (wie B5) stehen aus.
 
 ## Stufe 5 – Veröffentlichen und Feinschliff
 

@@ -63,9 +63,8 @@ describe('Bot „Normal“', () => {
     expect(r.pointDiff).toBeGreaterThan(0);
   });
 
-  it('„Normal“ und „Stark“ (vorerst gleich) spielen nach Faustregeln, „Anfänger“ zufällig', () => {
+  it('„Normal“ in der Lobby ist dieser Bot', () => {
     const view = handViewFor(dealHand(DEFAULT_RULES, 0, 1), 1);
     expect(createBotOfStrength('normal', 1).decide(view)).toEqual(createNormalBot(1).decide(view));
-    expect(createBotOfStrength('stark', 1).decide(view)).toEqual(createNormalBot(1).decide(view));
   });
 });

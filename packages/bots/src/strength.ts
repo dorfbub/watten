@@ -1,8 +1,9 @@
 import type { Bot, BotStrength, RuleSet } from '@schafkopf/core';
 import { createNormalBot } from './normalBot';
 import { createRandomBot } from './randomBot';
+import { createStrongBot } from './strongBot';
 
-/** Was der Gastgeber zusätzlich mitgeben kann; „Stark“ (W11) wird hier Uhr und Budget brauchen. */
+/** Was der Gastgeber zusätzlich mitgeben kann: Uhr und Zeitbudget für die Suche von „Stark“. */
 export interface BotFactoryOptions {
   /** Uhr in Millisekunden. */
   now?: () => number;
@@ -12,7 +13,7 @@ export interface BotFactoryOptions {
 
 /**
  * Bot der gewählten Stärke: „Anfänger“ spielt zufällig, „Normal“ nach Faustregeln (W10), „Stark“
- * vorerst wie „Normal“ (Suche folgt mit W11).
+ * mit Suche über mögliche Kartenverteilungen (W11).
  */
 export function createBotOfStrength(
   strength: BotStrength,
@@ -20,8 +21,12 @@ export function createBotOfStrength(
   rules?: RuleSet,
   options: BotFactoryOptions = {},
 ): Bot {
-  void rules;
-  void options;
-  // Bis „Stark“ (W11) kommt, spielt es wie „Normal“; „Anfänger“ ist der Zufallsbot.
-  return strength === 'anfaenger' ? createRandomBot(seed) : createNormalBot(seed);
+  switch (strength) {
+    case 'anfaenger':
+      return createRandomBot(seed);
+    case 'normal':
+      return createNormalBot(seed);
+    case 'stark':
+      return createStrongBot(seed, { ...options, ...(rules ? { rules } : {}) });
+  }
 }

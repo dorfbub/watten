@@ -85,9 +85,31 @@ schätzen nur nach dem Stichstand und ihren Assen.
   die beste Wette; Karten des Rangs, der im offenen ersten Stich gewonnen hat, sind vermutlich
   Schläge und damit stärker.
 
+## Bot „Stark“ (W11)
+
+„Stark“ sagt an wie „Normal“, entscheidet aber Karten und Bieten mit einer Suche über mögliche
+Kartenverteilungen (`packages/bots/src/strongBot.ts`, Durchspielen in `playout.ts`):
+
+- Die ungesehenen Karten werden zufällig auf die anderen verteilt. Ein **Blinder** zieht dazu
+  Schlag und Trumpf – nur solche, bei denen der offene erste und der letzte Stich so ausgegangen
+  wären, wie er es gesehen hat. So nutzt er den offenen ersten Stich, ohne eine Regel dafür.
+- Jede erlaubte Karte wird auf jeder Verteilung bis zum Ende gespielt (alle nach einfachen
+  Faustregeln). Gezählt wird nur, **ob das eigene Team die Runde gewinnt** – eine Runde zählt ihren
+  Wert, egal wie hoch.
+- Dieselbe Gewinnchance entscheidet das Bieten: halten ab 1/(2 · Wert), die Vier nach den
+  Ablehnungspunkten, **selbst bieten ab 60 %** (mit mehr als 50 % lohnt jeder Punkt mehr), selten
+  ein **Bluff** (3 % der Fälle mit 40–50 % Chance beim ersten Gebot).
+
+**Messung** (gepaart, gleiche Partien mit getauschten Plätzen, 30.11.2026): gegen „Normal“ in 100
+Partienpaaren 70,5 % der Partien, +0,73 Punkte je Runde; „Normal“ gegen den Zufall 98 %. Eine
+Entscheidung dauert auf einem Entwicklerrechner im Schnitt wenige Millisekunden; im Browser
+begrenzt ein Zeitbudget von 200 ms.
+
 ## Grenzen
 
 - Der Bot merkt sich nur, was er selbst sieht: den laufenden, den letzten und den offenen ersten
   Stich. Was dazwischen fiel, kennt er nicht ganz, und seine „sicheren Stecher“ sind deshalb
   vorsichtig gezählt.
-- Er blufft nicht und deutet nicht. Bluff und gewichtete Verteilungen sind Sache von „Stark“ (W11).
+- „Normal“ blufft nicht und deutet nicht. „Stark“ blufft selten; gewichtete Verteilungen (was die
+  Ansage und das Bieten der anderen verraten) fehlen noch – wie B5 im Schafkopf, ein möglicher
+  nächster Schritt.

@@ -238,7 +238,8 @@ export const RULES_TEXT = {
     anfaenger: 'Spielt zufällig, was erlaubt ist – gut zum Kennenlernen.',
     normal:
       'Spielt nach Faustregeln: sagt an, was er hat, sticht billig, bietet mit sicherer Runde.',
-    stark: 'Im Aufbau: spielt vorerst wie „Normal“.',
+    stark:
+      'Rechnet vor jedem Zug mögliche Kartenverteilungen durch und bietet nach der Gewinnchance.',
   } satisfies Record<BotStrength, string>,
   cardSet: 'Kartenbild',
   cardSetHint: 'Gilt für alle am Tisch. Zum Watten braucht es ein Blatt mit Weli.',
