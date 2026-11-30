@@ -192,6 +192,16 @@ Alles in `packages/core/src/watten/`, erreichbar über `@schafkopf/core/watten`,
 - **Abnahme:** Tabellen-Tests P1–P19, P21, P22; Gleichzeitigkeit im Kern (Karte bei offener Frage,
   zweite Antwort, zweites Gebot); ganze Partien per Seed mit zufälligen erlaubten Aktionen samt
   Bieten, `replay` ergibt denselben Zustand.
+- **Stand (30.11.2026, erledigt auf Branch `w5b-bieten-partie`):** `hand.ts` (Gebot jederzeit als
+  Rückfrage, halten/gehen, „halten und erhöhen“ als ein Zug, `canBid`, „die Vier“ nach dem Trumpf
+  als Gebot ohne Bieter), `match.ts` (`gestrichen`, `vierGehen`), `table.ts` (`createTable`,
+  `startHand` mit erstem Geber aus dem Seed und neuer Partie nach dem Partieende, `settle`,
+  `applyTableAction`; `MatchState.hands` neu), `game.ts` (die fünf Host-Funktionen samt
+  `changeRules`, das bayerisch bis W4 ablehnt), `view.ts` (`tableViewFor`). Tests:
+  `test/watten/suedtirol-bieten.test.ts` (P1–P19, P21, P22, Gleichzeitigkeit, Tisch, Partie,
+  Host-Funktionen, 80 ganze Partien mit `replay`). REGELN P21 präzisiert: Bei 14:0 gingen mit den
+  Südtiroler Standardwerten die Vier, deshalb gilt der Fall mit `gestrichenBid: 'aus'`. Offen für
+  W7: `isPlausibleTable` für den Speicherstand (Entwurf 9.3).
 
 ## Stufe 2 – Spielbar mit Freunden (Südtirol)
 

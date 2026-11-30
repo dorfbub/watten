@@ -705,7 +705,7 @@ Teams A und B. „A3“ = Team A bietet 3.
 | P18 | 9:4 (11), S                                | gestrichen ab 9, Abstand 5 → die Vier gehen   | wie P10/P11                        |
 | P19 | 16:12 (18), S                              | gestrichen ab 16, Abstand 4 → die Vier gehen  | wie P10/P11                        |
 | P20 | 13:12 (15), B                              | A gespannt, `gestrichenBid: 3`, Abstand egal  | Runde um 3; A darf gehen → B +2    |
-| P21 | 14:0 (15)                                  | A gewinnt Runde um 2                          | 16:0, A gewinnt Partie (Schneider) |
+| P21 | 14:0 (15), `gestrichenBid: 'aus'`          | A gewinnt Runde um 2                          | 16:0, A gewinnt Partie (Schneider) |
 | P22 | 12:12 (15)                                 | A3, B hält, A gewinnt                         | 15:12, A gewinnt Partie            |
 
 ## 8. Ausblick (nicht Teil von W4/W5)
