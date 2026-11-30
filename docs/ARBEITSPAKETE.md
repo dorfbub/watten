@@ -102,6 +102,12 @@ Sonnet für klar beschriebene Umsetzung.
   - Varianten als Daten (`RuleSet.variante` plus Optionen), nicht als zwei Kerne.
   - Folgen für `packages/net` (Protokoll, Validierung, Speicherstand) – möglichst nur Typen tauschen.
 - **Abnahme:** Lukas hat den Entwurf abgenommen.
+- **Stand (30.11.2026):** Entwurf in [entwurf-kern.md](entwurf-kern.md): Watten-Kern parallel in
+  `packages/core/src/watten/`, Umschalten auf einen Schlag; ein Mechanismus „Rückfrage“ für Gebot,
+  Vier, Schönere, Schlagtausch und Behalten; `legalActions` je Sitz auch außerhalb der Reihe; vier
+  Kern-Funktionen für den Host statt Schafkopf-Wissen in `host.ts`; Sichten fürs Blindwatten. Der
+  Entwurf schlägt einen anderen Schnitt von W3–W9 vor (dort Abschnitt 12, noch nicht hier
+  eingetragen). **Wartet auf Lukas:** Fragen F1–F12 am Ende des Entwurfs.
 
 ## Stufe 1 – Regeln im Kern
 
