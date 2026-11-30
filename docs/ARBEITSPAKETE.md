@@ -380,6 +380,17 @@ Alles in `packages/core/src/watten/`, erreichbar über `@schafkopf/core/watten`,
 - **W16 · Trainer:** den vorhandenen Tutor (`packages/tutor`, Max) auf Watten umbauen und wieder an
   den Tisch hängen (erst wenn W11 steht). Seit dem 30.11.2026 in Stufe 4 vorgezogen, vor
   Bayerisch.
+  - **Stand (30.11.2026, erledigt auf Branch `w16-trainer`, Südtirol):** Kern neu für Watten
+    (`packages/tutor`: Fragen zu Schlag, Trumpf, Karte, Halten/Gehen, Vier, Schönere,
+    Schlagtausch, Bieten; Werte in erwarteten Punkten und Gewinnchance aus `bots/evaluate.ts`;
+    Faustregeln = Kennungen aus STRATEGIEN-WATTEN.md). Oberfläche vom Schafkopf übernommen: Figur,
+    Sprechblase in drei Stufen, Automatikmodus, Bewertung der eigenen Züge, Empfehlung am Tisch
+    hervorgehoben (Karte, Ansage-Knopf, Antwort, Bieten), Schalter in der Lobby. Nichts ist mehr
+    abgeklemmt; Schafkopf-Texte und -Tischprobe gelöscht. Tests: Kern (Kennungen, erlaubte
+    Empfehlungen, nur eigene Sicht, Faustregel ohne Stiche, Bewertung, Laufzeit), Session, Texte,
+    e2e `trainer.spec.ts` (drei Stufen in drei Größen, nicht mit Freunden, ausgeschaltet).
+    Offen: Rückblick-Markierungen in „So wurde gespielt“ (die Session sammelt sie schon) und eine
+    Messung der Faustregeln wie T4.
 - **W17 · Sechs Spieler in zwei Dreierteams** (Südtirol).
 
 ## Entscheidungen von Lukas (30.11.2026)

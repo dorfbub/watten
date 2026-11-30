@@ -1,7 +1,7 @@
 import type { HandView } from '@schafkopf/core';
 import { type Advice, type Question, optionKey } from '@schafkopf/tutor';
 import { useEffect, useRef } from 'react';
-import { TUTOR_TEXT as T, type TutorTextContext } from '../../i18n/schafkopf';
+import { TUTOR_TEXT as T, type TutorTextContext } from '../../i18n/de';
 import { useTutor } from '../../tutor/context';
 import type { Bubble } from '../../tutor/session';
 import { tutorSettings } from '../../tutor/settings';
@@ -15,16 +15,13 @@ interface Props {
   settled: boolean;
 }
 
-/** Texte brauchen Namen statt Sitznummern; im Zweikampf auch den Gegner. */
-export function textContext(hand: HandView, seats: SeatInfo, me: number | null): TutorTextContext {
-  const a = hand.auction;
-  const opponent =
-    a.stage === 'duel' && me !== null ? (me === a.holder ? a.challenger : a.holder) : null;
-  return { name: (seat) => seats.nameOf(seat), opponent: opponent ?? null };
+/** Texte brauchen Namen statt Sitznummern. */
+export function textContext(seats: SeatInfo): TutorTextContext {
+  return { name: (seat) => seats.nameOf(seat) };
 }
 
 /**
- * Die Figur von Max Weber: ein Knopf, der die Sprechblase öffnet und schließt. Sie steht an
+ * Die Figur von Max Weber (vom Schafkopf übernommen, seit W16 für Watten): ein Knopf, der die Sprechblase öffnet und schließt. Sie steht an
  * fester Stelle – auf breitem Tisch und hochkant links neben dem eigenen Namen (`eigen`), im
  * niedrigen Fenster (Handy quer) oben links auf dem Filz (`raum`). Beide sind gerendert; die
  * Stile zeigen genau eine, die andere ist `display: none` und damit auch für Bildschirmleser weg.
@@ -76,8 +73,8 @@ export function TutorCorner({ hand, seats, settled }: Props) {
 
   if (!tutor) return null;
   const { session, snap } = tutor;
-  const me = seats.me;
-  const ctx = textContext(hand, seats, me);
+  void hand;
+  const ctx = textContext(seats);
 
   return (
     <>
@@ -242,7 +239,7 @@ function AdviceBody({
   onMenu: () => void;
   onClose: () => void;
 }) {
-  const { advice, stage, re } = bubble;
+  const { advice, stage } = bubble;
   const hint = T.hint(advice.hint.key, advice.hint.params, ctx);
   const question = bubble.question
     ? T.question(bubble.question.id, bubble.question.params, ctx)
@@ -256,10 +253,10 @@ function AdviceBody({
       </p>
       {stage >= 2 && (
         <p className="tutor-blase__text tutor-blase__empfehlung">
-          {T.recommend(advice.recommended, re)}
+          {T.recommend(advice.recommended)}
         </p>
       )}
-      {stage >= 3 && <Reasons advice={advice} re={re} />}
+      {stage >= 3 && <Reasons advice={advice} />}
       <Actions
         next={stage === 1 ? T.askRecommend : stage === 2 ? T.askWhy : undefined}
         onNext={onReveal}
@@ -270,20 +267,14 @@ function AdviceBody({
   );
 }
 
-function Reasons({ advice, re }: { advice: Advice; re: boolean }) {
+function Reasons({ advice }: { advice: Advice }) {
   // Verglichen wird die Empfehlung mit der besten anderen Möglichkeit. Bei Gleichstand kann die
   // Empfehlung (nach Faustregel) knapp unter einer anderen liegen – dann „fast gleichauf“.
   const key = optionKey(advice.recommended);
   const best = advice.options.find((o) => optionKey(o.option) === key);
   const next = advice.options.find((o) => optionKey(o.option) !== key);
   const counted =
-    advice.basis === 'suche' &&
-    best &&
-    next &&
-    best.cents !== null &&
-    next.cents !== null &&
-    !best.estimated &&
-    !next.estimated;
+    advice.basis === 'suche' && best && next && best.points !== null && next.points !== null;
   return (
     <div className="tutor-blase__gruende">
       {advice.reasons.length === 0 ? (
@@ -293,7 +284,6 @@ function Reasons({ advice, re }: { advice: Advice; re: boolean }) {
           <p key={r.id} className="tutor-blase__text">
             <strong className="tutor-blase__regel">{T.ruleTitle(r.id)}.</strong>{' '}
             {T.ruleReason(r.id)}
-            {r.wert ? ` ${T.ruleValue(r.wert.cents)}` : ''}
           </p>
         ))
       )}
@@ -307,15 +297,10 @@ function Reasons({ advice, re }: { advice: Advice; re: boolean }) {
           {T.margin(
             best.option,
             next.option,
-            Math.max(0, best.cents! - next.cents!),
-            re,
+            Math.max(0, (best.chance ?? 0) - (next.chance ?? 0)),
+            Math.max(0, best.points! - next.points!),
             advice.reasons.length > 0,
           )}
-        </p>
-      )}
-      {advice.ansage && (
-        <p className="tutor-blase__text tutor-blase__text--leise">
-          {T.tableValue(advice.ansage.contract, advice.ansage.cents)}
         </p>
       )}
       {advice.basis === 'faustregel' && (
@@ -337,11 +322,11 @@ function ReviewBody({
   onMenu: () => void;
   onClose: () => void;
 }) {
-  const { review, stage, re } = bubble;
+  const { review, stage } = bubble;
   if (review.verdict === 'gut')
     return (
       <>
-        <p className="tutor-blase__anstoss">{T.reviewGood(review.move, re)}</p>
+        <p className="tutor-blase__anstoss">{T.reviewGood(review.move)}</p>
         <Actions onMenu={onMenu} onClose={onClose} />
       </>
     );
@@ -349,7 +334,7 @@ function ReviewBody({
     return (
       <>
         <p className="tutor-blase__anstoss">
-          {T.reviewOkay(review.move, review.best, review.lossCents, re)}
+          {T.reviewOkay(review.move, review.best, review.lossPoints)}
         </p>
         {review.rule && (
           <p className="tutor-blase__text">
@@ -362,12 +347,12 @@ function ReviewBody({
     );
   return (
     <>
-      <p className="tutor-blase__anstoss">{T.reviewMistake(review.move, review.lossCents, re)}</p>
+      <p className="tutor-blase__anstoss">
+        {T.reviewMistake(review.move, review.lossChance, review.lossPoints)}
+      </p>
       {stage >= 2 && (
         <>
-          <p className="tutor-blase__text tutor-blase__empfehlung">
-            {T.reviewBetter(review.best, re)}
-          </p>
+          <p className="tutor-blase__text tutor-blase__empfehlung">{T.reviewBetter(review.best)}</p>
           {review.rule && (
             <p className="tutor-blase__text">
               <strong className="tutor-blase__regel">{T.ruleTitle(review.rule.id)}.</strong>{' '}

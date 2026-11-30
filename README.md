@@ -22,7 +22,7 @@ Online-Watten für Freundesrunden – direkt von Browser zu Browser, ohne gemiet
 | Spielregeln                                               | Südtiroler Watten fertig, bayerisch folgt (W4)     |
 | Spieltisch                                                | Watten-Tisch (W8) mit Südtiroler Optionen (W6)     |
 | Bots                                                      | Zufallsbot; „Normal“ und „Stark“ folgen (W10, W11) |
-| Trainer                                                   | noch Schafkopf, ruht seit W7, Umbau in W16         |
+| Trainer                                                   | Max Weber hilft allein gegen Bots (W16)            |
 | Veröffentlichung                                          | live auf GitHub Pages (W12)                        |
 
 Grundlage der Regeln ist die [Recherche](docs/watten-recherche.md); verbindlich wird
@@ -50,7 +50,7 @@ reicht „Allein gegen Bots“.
 packages/core   Spielregeln als reine Funktionen (kein Netz, kein DOM, kein Zufall)
 packages/net    Host, Mitspieler, Protokoll und Transporte (Loopback, WebRTC)
 packages/bots   Computer-Gegner (vorerst ein Zufallsbot)
-packages/tutor  Trainer-Kern, noch Schafkopf und abgeklemmt bis W16
+packages/tutor  Trainer-Kern: Rat, Bewertung, Faustregeln
 apps/web        Oberfläche (React + Vite), PWA
 e2e             Ende-zu-Ende-Tests (Playwright)
 docs            Architektur, Regeln, Arbeitspakete

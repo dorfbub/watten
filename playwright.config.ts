@@ -10,8 +10,6 @@ const PORT = Number(process.env.E2E_PORT ?? 4180);
  */
 export default defineConfig({
   testDir: 'e2e',
-  // Abgeklemmt seit W7: die Trainer-Tests bis W16.
-  testIgnore: ['abgeklemmt/**'],
   timeout: 90_000,
   expect: { timeout: 15_000 },
   fullyParallel: true,

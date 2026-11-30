@@ -13,6 +13,7 @@ import { type AbsentActions, Seats } from './Seats';
 import { RulesDialog } from './RulesDialog';
 import { TableBar } from './TableBar';
 import { OpenFirstTrick, TrickArea } from './TrickArea';
+import { TutorCorner } from './Tutor';
 import { useTrickDisplay } from './useTrickDisplay';
 
 export interface TableBoardProps {
@@ -115,6 +116,8 @@ export function TableBoard({
           />
           {firstTrick && <OpenFirstTrick trick={firstTrick} seats={seats} />}
           <StockPeek hand={hand} />
+          {/* Trainer (nur allein gegen Bots): liegt über dem Filz und verschiebt nichts. */}
+          <TutorCorner hand={hand} seats={seats} settled={shown.completed === null} />
           {hand.phase === 'ansage' && ansageMine && !hand.question && (
             <AnsageDialog
               key={`${view.handNo}-${hand.ansage.step}-${hand.ansage.swapped}`}

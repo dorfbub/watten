@@ -10,6 +10,7 @@ import {
 import { useEffect, useRef } from 'react';
 import { SUIT_NAME, TABLE_TEXT, schlagName, teamName } from '../../i18n/de';
 import { useCardTheme } from '../cardTheme';
+import { useTutor } from '../../tutor/context';
 import { Button, CardView, Dialog } from '../kit';
 import type { SeatInfo } from './layout';
 import { ansagerOf } from './Seats';
@@ -58,6 +59,8 @@ function SuitFace({ suit }: { suit: Suit }) {
  * Blindwatten sagt der Hinweis, dass nur der andere Ansager davon erfährt.
  */
 export function AnsageDialog({ view, hand, seats, onAct }: Props) {
+  const tip = useTutor()?.snap.tip ?? null;
+  const tipClass = (on: boolean) => (on ? 'wahl wahl--tipp' : 'wahl');
   const actions = hand.legalActions;
   const ranks = actions.flatMap((a) => (a.type === 'schlag' ? [a.rank] : []));
   const suits = actions.flatMap((a) => (a.type === 'trumpf' ? [a.suit] : []));
@@ -98,7 +101,7 @@ export function AnsageDialog({ view, hand, seats, onAct }: Props) {
               <button
                 key={rank}
                 type="button"
-                className="wahl"
+                className={tipClass(tip?.type === 'schlag' && tip.rank === rank)}
                 onClick={() => onAct({ type: 'schlag', rank })}
               >
                 <RankFace rank={rank} />
@@ -115,7 +118,7 @@ export function AnsageDialog({ view, hand, seats, onAct }: Props) {
               <button
                 key={suit}
                 type="button"
-                className="wahl"
+                className={tipClass(tip?.type === 'trumpf' && tip.suit === suit)}
                 onClick={() => onAct({ type: 'trumpf', suit })}
               >
                 <SuitFace suit={suit} />
@@ -125,7 +128,7 @@ export function AnsageDialog({ view, hand, seats, onAct }: Props) {
             {suits.includes('nichts') && (
               <button
                 type="button"
-                className="wahl wahl--nichts"
+                className={`${tipClass(tip?.type === 'trumpf' && tip.suit === 'nichts')} wahl--nichts`}
                 onClick={() => onAct({ type: 'trumpf', suit: 'nichts' })}
               >
                 {TABLE_TEXT.nichts}
@@ -164,6 +167,7 @@ function answerLabel(action: PlayerAction, hand: HandView): string {
  * Knöpfe zum Antworten nur die Gefragten. Die erste Antwort aus dem Team gilt.
  */
 export function QuestionBar({ view, hand, seats, onAct }: Props) {
+  const tip = useTutor()?.snap.tip ?? null;
   const q = hand.question!;
   const answers = hand.legalActions.filter((a) => a.type === 'respond');
   const asked = view.you !== null && q.to.includes(view.you);
@@ -197,6 +201,14 @@ export function QuestionBar({ view, hand, seats, onAct }: Props) {
               <Button
                 key={i}
                 variant={i === all.length - 1 ? 'primary' : 'secondary'}
+                className={
+                  tip?.type === 'respond' &&
+                  a.type === 'respond' &&
+                  tip.accept === a.accept &&
+                  !!tip.raise === !!a.raise
+                    ? 'btn--tipp'
+                    : undefined
+                }
                 onClick={() => onAct(a)}
               >
                 {answerLabel(a, hand)}

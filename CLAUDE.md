@@ -11,30 +11,17 @@ nach Faustregeln („Normal“, W10). Seit W8 steht der Watten-Tisch (`apps/web/
 übernommen); den schlichten **Prüftisch** (`ui/PruefTisch.tsx`) gibt es mit `?pruef` weiter.
 Umgebaut wird nach `docs/ARBEITSPAKETE.md`.
 
-## Abgeklemmt seit W7
-
-Nicht gelöscht, aber aus Typprüfung, Lint, Tests und e2e genommen (`tsconfig.json`,
-`eslint.config.js`, `vitest.config.ts`, `playwright.config.ts`):
-
-| Was     | Ort                                                                                                                                                      | Kommt zurück mit |
-| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| Trainer | `packages/tutor`, `apps/web/src/tutor`, `ui/table/Tutor.tsx`, `i18n/schafkopf.ts` (Texte), `muster/Tischprobe.tsx` (Schafkopf-Szenen), `e2e/abgeklemmt/` | W16              |
-
-- Nichts im Prüfumfang darf aus diesen Orten importieren, sonst prüft `tsc` sie doch mit.
-- Schafkopf-Kern und Schafkopf-Bots sind gelöscht; sie liegen im Upstream.
-
 ## Zuerst lesen
 
 - `docs/ARBEITSPAKETE.md` – die Pakete mit Abnahmekriterien und der Grundsatz „nah am Schafkopf“
 - `docs/entwurf-kern.md` – abgenommener Entwurf des Watten-Kerns und seiner Schnittstellen
-- `docs/REGELN.md` – verbindliche Spielregeln, Referenz für Tests (die Schafkopf-Regeln zum
-  abgeklemmten Code: `git show upstream/main:docs/REGELN.md`)
+- `docs/REGELN.md` – verbindliche Spielregeln, Referenz für Tests
 - `docs/watten-recherche.md` – Regel-Recherche mit Quellen, Grundlage für W1, nicht verbindlich
 - `docs/ARCHITEKTUR.md` – Aufbau, Schnittstellen, Erweiterungspunkte (beschreibt den Schafkopf-Stand,
   bis die Pakete ihn ersetzen)
 - `docs/BACKLOG.md` – langfristige Themen
-- `docs/STRATEGIEN-WATTEN.md` – Faustregeln für Bot „Normal“ und später den Trainer (Südtirol)
-- `docs/STRATEGIEN.md` – Faustregeln und Didaktik des Trainers (`packages/tutor`, noch Schafkopf)
+- `docs/STRATEGIEN-WATTEN.md` – Faustregeln und Didaktik für Bot „Normal“ und den Trainer
+- `docs/STRATEGIEN.md` – das Vorbild aus dem Schafkopf (Didaktik, Messverfahren)
 
 ## Befehle
 
@@ -68,8 +55,8 @@ Einzelne Testdatei: `npx vitest run packages/core/test/hand.test.ts`
 - Tests liegen in `packages/*/test`. Netz-Tests nutzen `createLoopbackPair` und eine synchrone
   `schedule`-Funktion – kein echtes WebRTC, keine echten Timer.
 - Keine neuen Abhängigkeiten ohne Grund; wenn doch, im Commit begründen.
-- **Trainer erhalten:** `packages/tutor`, `docs/STRATEGIEN.md` und der Trainer am Tisch werden nicht
-  gelöscht. Seit W7 abgeklemmt, W16 baut ihn auf Watten um.
+- **Trainer:** `packages/tutor` und Max am Tisch spielen seit W16 Watten; Faustregeln in
+  `docs/STRATEGIEN-WATTEN.md`, Kennungen dort = Code.
 
 ## Alte Namen, die vorerst bleiben
 

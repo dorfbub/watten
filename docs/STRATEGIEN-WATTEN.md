@@ -105,6 +105,35 @@ Partienpaaren 70,5 % der Partien, +0,73 Punkte je Runde; „Normal“ gegen den 
 Entscheidung dauert auf einem Entwicklerrechner im Schnitt wenige Millisekunden; im Browser
 begrenzt ein Zeitbudget von 200 ms.
 
+## Didaktik (Trainer, W16)
+
+Übernommen vom Schafkopf-Trainer (`docs/STRATEGIEN.md`, „Didaktik“), angepasst an Watten:
+
+1. **Fragen vor Sagen.** Jede Antwort hat drei Stufen: Denkanstoß (eine Frage, die zur Faustregel
+   führt), auf Wunsch die Empfehlung (am Tisch hervorgehoben), dann die Begründung.
+2. **Höchstens zwei Faustregeln** begründen eine Empfehlung; eine Regel spricht nur, wenn sie
+   zwischen den Möglichkeiten unterscheidet.
+3. **Bei Gleichstand gewinnt die Regel:** Kann die Rechnung zwei Möglichkeiten nicht sicher
+   unterscheiden (unter 0,15 Punkten oder unter zwei Standardfehlern), empfiehlt der Trainer die,
+   für die eine Faustregel spricht.
+4. **Ausnahmen zeigen:** Spricht die übliche Regel für etwas deutlich Schlechteres, fragt der
+   Trainer, was hier anders ist.
+5. **Fehler nur melden, wenn sie etwas kosten.** Gemessen wird in erwarteten Punkten der Runde
+   (Wert × (2 · Gewinnchance − 1)): „gut“ bis 0,2 Punkte Verlust, „Fehler“ ab 0,5 – bei einer Runde
+   um 2 sind das etwa 5 bzw. 12 Prozentpunkte Gewinnchance. Nur Fehler spricht er von selbst an.
+6. **Automatikmodus:** Von selbst meldet er sich nur, wenn ein naheliegender Fehlgriff (für den
+   eine Faustregel oder die Bauchentscheidung von „Normal“ spricht) mindestens 0,8 Punkte kostet,
+   höchstens einmal je Stich bzw. Frage, nie zweimal hintereinander mit derselben Regel.
+7. **Ton:** Du-Form, kurze Sätze, Watten-Wörter. Prozent und Punkte erst in der Begründung, nie im
+   Denkanstoß.
+
+**Wie er rechnet:** mit derselben Suche wie „Stark“ (`packages/bots/src/evaluate.ts`), gepaart über
+dieselben Verteilungen, 160 Verteilungen je Frage (im Browser höchstens 400 ms). Ansage: als
+Schlag-Ansager jeder Schlag, wobei der andere Ansager den Trumpf nach `ansage-trumpf-rechter`
+wählt; als Trumpf-Ansager jeder Trumpf. Halten/Gehen, die Vier und Bieten aus der Gewinnchance der
+Runde. Fehlen Stiche (nach dem Neuladen), rechnet er nicht und nimmt die Faustregel. Schönere und
+Schlagtausch begründet er nur mit Faustregeln.
+
 ## Grenzen
 
 - Der Bot merkt sich nur, was er selbst sieht: den laufenden, den letzten und den offenen ersten

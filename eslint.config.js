@@ -11,13 +11,6 @@ export default tseslint.config(
       '**/node_modules/**',
       'docs/entwuerfe/**',
       '.claude/worktrees/**',
-      // Abgeklemmt seit W7: Tutor bis W16 samt Trainer-Ecke und Tischprobe (die Tutor-Regeln unten bleiben).
-      'packages/tutor/**',
-      'apps/web/src/tutor/**',
-      'apps/web/src/ui/table/Tutor.tsx',
-      'apps/web/src/muster/Tischprobe.tsx',
-      'apps/web/src/i18n/schafkopf.ts',
-      'e2e/abgeklemmt/**',
     ],
   },
   js.configs.recommended,

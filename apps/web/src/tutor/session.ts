@@ -1,4 +1,4 @@
-import { type CompletedTrick, type HandView, type TableView, tricksPlayed } from '@schafkopf/core';
+import type { CompletedTrick, HandView, TableView } from '@schafkopf/core';
 import {
   type Advice,
   type AskKind,
@@ -14,14 +14,14 @@ import {
 import type { TutorEngine } from './engine';
 
 /*
- * Der Trainer am Tisch (T2): verfolgt die eigene Sicht, sammelt die gesehenen Stiche, beantwortet
+ * Der Trainer am Tisch (T2, für Watten seit W16): verfolgt die eigene Sicht, sammelt die gesehenen Stiche, beantwortet
  * Auswahlfragen in drei Stufen, meldet sich im Automatikmodus in wichtigen Momenten und bewertet
  * jeden eigenen Zug hinterher. Reine Logik ohne React; die Oberfläche liest `getSnapshot()`.
  *
- * Didaktik (docs/STRATEGIEN.md, „Didaktik“):
+ * Didaktik (docs/STRATEGIEN-WATTEN.md, „Didaktik“, übernommen vom Schafkopf):
  * - Erst der Denkanstoß, auf Wunsch die Empfehlung (am Tisch hervorgehoben), dann die Begründung.
- * - Von selbst nur bei Wichtigkeit „hoch“, höchstens einmal je Stich (in der Ansage einmal, beim
- *   Kontra einmal) und nie zweimal hintereinander mit derselben Faustregel.
+ * - Von selbst nur bei Wichtigkeit „hoch“, höchstens einmal je Stich (bei der Ansage und je
+ *   Rückfrage einmal) und nie zweimal hintereinander mit derselben Faustregel.
  * - Hinterher spricht er nur echte Fehler an (`Review.mention`), und nur im Automatikmodus. Alle
  *   Fehler eines Spiels landen im Rückblick („So wurde gespielt“).
  */
@@ -41,11 +41,9 @@ export type Bubble =
       /** Von selbst gemeldet (Automatikmodus). */
       auto: boolean;
       situation: string;
-      /** War gerade Re (statt Kontra) möglich? Für den Text der Empfehlung. */
-      re: boolean;
     }
   /** Bewertung des letzten eigenen Zugs: 1 Urteil, 2 was besser gewesen wäre. */
-  | { kind: 'review'; review: Review; stage: 1 | 2; auto: boolean; re: boolean }
+  | { kind: 'review'; review: Review; stage: 1 | 2; auto: boolean }
   /** Die Rechnung ging schief; ehrlich sagen statt raten. */
   | { kind: 'failed' };
 
@@ -53,12 +51,10 @@ export type Bubble =
 export interface TutorMark {
   /** Reihenfolge im Spiel. */
   order: number;
-  /** Ansage, Kontra/Re oder Karte im Stich `trick` (0-basiert). */
-  where: 'bid' | 'double' | 'card';
+  /** Ansage, Antwort, Bieten oder Karte im Stich `trick` (0-basiert). */
+  where: AskKind;
   trick: number | null;
   review: Review;
-  /** Re statt Kontra. */
-  re: boolean;
 }
 
 export interface TutorSnapshot {
@@ -97,19 +93,24 @@ function seedOf(text: string): number {
   return h >>> 0;
 }
 
+const tricksPlayed = (hand: HandView) => hand.tricksWon[0] + hand.tricksWon[1];
+
 /** Kennung der Entscheidungslage: Ändert sie sich, ist ein Rat von vorher veraltet. */
 function situationOf(handNo: number, hand: HandView): string {
   return [
     handNo,
     hand.phase,
     hand.turn,
-    hand.bids.length,
+    hand.ansage.step,
+    hand.ansage.swapped ? 1 : 0,
+    hand.ansage.schoenereBy.length,
     tricksPlayed(hand),
     hand.currentTrick.cards.length,
-    hand.prelude ? `${hand.prelude.step}${hand.prelude.log.length}` : '-',
-    hand.canDouble ? 1 : 0,
-    hand.doubling.kontra ?? '-',
-    hand.doubling.re ?? '-',
+    hand.question
+      ? `${hand.question.kind}${'value' in hand.question ? hand.question.value : ''}`
+      : '-',
+    hand.bidding.value,
+    hand.bidding.history.length,
   ].join('|');
 }
 
@@ -120,7 +121,7 @@ export class TutorSession {
   private situation = '';
   private handNo = -1;
   private history: CompletedTrick[] = [];
-  private lastReview: { review: Review; re: boolean } | null = null;
+  private lastReview: { review: Review } | null = null;
   private order = 0;
   /** Rat je Lage und Frage (die Automatik rechnet ihn ohnehin schon). */
   private cache = new Map<string, Promise<Advice | null>>();
@@ -236,7 +237,6 @@ export class TutorSession {
           review: this.lastReview.review,
           stage: 1,
           auto: false,
-          re: this.lastReview.re,
         },
       });
       return;
@@ -265,7 +265,6 @@ export class TutorSession {
             stage: 1,
             auto: false,
             situation,
-            re: input.view.doubling.kontra !== null,
           },
         });
       },
@@ -288,9 +287,8 @@ export class TutorSession {
     const input = this.input;
     if (!input) return;
     const where: TutorMark['where'] =
-      move.type === 'card' ? 'card' : move.type === 'bid' ? 'bid' : 'double';
+      move.type === 'schoenere' || move.type === 'schlagtausch' ? 'schlag' : move.type;
     const trick = move.type === 'card' ? tricksPlayed(input.view) : null;
-    const re = input.view.doubling.kontra !== null;
     const handNo = this.handNo;
     const order = this.order++;
     // Der Rat zu dieser Lage ist mit dem Zug erledigt.
@@ -302,10 +300,10 @@ export class TutorSession {
       .then(
         (review) => {
           if (!review || this.disposed || this.handNo !== handNo) return;
-          this.lastReview = { review, re };
+          this.lastReview = { review };
           const marks =
             review.verdict === 'fehler'
-              ? [...this.snap.marks, { order, where, trick, review, re }].sort(
+              ? [...this.snap.marks, { order, where, trick, review }].sort(
                   (a, c) => a.order - c.order,
                 )
               : this.snap.marks;
@@ -314,7 +312,7 @@ export class TutorSession {
             marks,
             questions: this.input ? this.questions(this.input) : this.snap.questions,
             ...(speak
-              ? { open: true, bubble: { kind: 'review', review, stage: 1, auto: true, re } }
+              ? { open: true, bubble: { kind: 'review', review, stage: 1, auto: true } }
               : {}),
           });
         },
@@ -397,14 +395,13 @@ export class TutorSession {
     if (!this.snap.auto) return;
     const ask = currentAsk(input);
     if (!ask) return;
+    const q = input.view.question;
     const slot =
-      ask === 'bid'
-        ? 'ansage'
-        : ask === 'double'
-          ? 'kontra'
-          : ask === 'prelude'
-            ? `vorspiel-${input.view.prelude?.step ?? ''}`
-            : `stich-${tricksPlayed(input.view)}`;
+      ask === 'card'
+        ? `stich-${tricksPlayed(input.view)}`
+        : ask === 'respond'
+          ? `frage-${q?.kind ?? ''}-${input.view.bidding.history.length}`
+          : `ansage-${ask}`;
     if (this.autoSlots.has(slot)) return;
     void this.adviceFor(input, ask, situation).then(
       (advice) => {
@@ -424,7 +421,6 @@ export class TutorSession {
             stage: 1,
             auto: true,
             situation,
-            re: input.view.doubling.kontra !== null,
           },
         });
       },

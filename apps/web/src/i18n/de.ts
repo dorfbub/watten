@@ -428,8 +428,8 @@ export const TABLE_TEXT = {
   scoreShort: (a: number, b: number) => `${a} : ${b}`,
   gestrichen: 'gestrichen',
   // Eigener Platz
-  yourTurnSchlag: 'Sag den Schlag an',
-  yourTurnTrumpf: 'Sag den Trumpf an',
+  yourTurnSchlag: 'Du sagst an',
+  yourTurnTrumpf: 'Du sagst an',
   yourTurnPlay: 'Du bist dran',
   yourTurnAsked: 'Du bist gefragt',
   bieten: 'Bieten',
@@ -525,3 +525,249 @@ export const TABLE_TEXT = {
   absentRemoveConfirm: 'Vom Platz nehmen',
   absentRemoveCancel: 'Abbrechen',
 };
+
+// ---------------------------------------------------------------------------
+// Trainer Max Weber (W16). Faustregeln und Didaktik: docs/STRATEGIEN-WATTEN.md.
+
+/** Was der Trainer zum Formulieren braucht: Namen zu Sitzen. */
+export interface TutorTextContext {
+  name: (seat: number) => string;
+}
+
+type TutorParams = Record<string, string | number>;
+
+/** Eine Möglichkeit, wie sie im Text erscheint (Spiegel von `TutorOption`). */
+export type TutorOptionText =
+  | { type: 'schlag'; rank: Schlag }
+  | { type: 'trumpf'; suit: Trumpf }
+  | { type: 'card'; card: string }
+  | { type: 'respond'; accept: boolean; raise?: boolean }
+  | { type: 'bieten'; bid: boolean }
+  | { type: 'schoenere' }
+  | { type: 'schlagtausch' };
+
+const SUIT_LETTER: Record<string, Suit> = { E: 'eichel', G: 'gras', H: 'herz', S: 'schellen' };
+
+/** „die Herz-Sau“ → hier: „den Herz-Ober“, „die Weli“, „das Gras-Ass“. */
+function cardPhrase(card: string, fall: 'nom' | 'akk' = 'akk'): string {
+  if (card === 'S6') return 'die Weli';
+  const suit = SUIT_NAME[SUIT_LETTER[card[0]!] ?? 'herz'];
+  const rank = card.slice(1) as Rank;
+  const article = rank === 'A' ? 'das' : fall === 'nom' ? 'der' : 'den';
+  return `${article} ${suit}-${RANK_NAME[rank]}`;
+}
+
+const pct = (x: number) => `${Math.round(x * 100)} %`;
+const pts = (x: number) =>
+  `${x.toLocaleString('de-DE', { maximumFractionDigits: 1, minimumFractionDigits: x < 1 ? 1 : 0 })} ${x === 1 ? 'Punkt' : 'Punkte'}`;
+
+/** Was man tut, als kurzer Satzteil: „den Herz-Ober spielen“, „halten“, „Schlag Ober ansagen“. */
+function doing(o: TutorOptionText): string {
+  switch (o.type) {
+    case 'schlag':
+      return o.rank === 'nichts'
+        ? '„nichts“ als Schlag ansagen'
+        : `${schlagName(o.rank)} als Schlag ansagen`;
+    case 'trumpf':
+      return o.suit === 'nichts'
+        ? '„nichts“ als Trumpf ansagen'
+        : `${SUIT_NAME[o.suit]} als Trumpf ansagen`;
+    case 'card':
+      return `${cardPhrase(o.card)} spielen`;
+    case 'respond':
+      return o.raise ? 'halten und gleich bieten' : o.accept ? 'halten' : 'gehen';
+    case 'bieten':
+      return o.bid ? 'jetzt bieten' : 'nicht bieten und weiterspielen';
+    case 'schoenere':
+      return 'die Schönere verlangen';
+    case 'schlagtausch':
+      return 'Schlagtausch anbieten';
+  }
+}
+
+const RULE_TITLE: Record<string, string> = {
+  'ansage-schlag-meiste': 'Schlag ist, wovon du am meisten hast',
+  'ansage-trumpf-rechter': 'Trumpf ist die Farbe deines Rechten',
+  'ansage-schoenere': 'Schönere nur mit ganz schwachem Blatt',
+  'ansage-schlagtausch': 'Schlagtausch, wenn du selbst ein Paar hast',
+  'bieten-halten-schwelle': 'Halten lohnt sich fast immer',
+  'bieten-vier': 'Die Vier halten, wenn noch Hoffnung ist',
+  'bieten-sicher': 'Bieten, wenn die Runde dir gehört',
+  'karte-partner-vorn': 'Liegt der Partner vorn, gib die schwächste Karte',
+  'karte-billig-stechen': 'Stich mit der schwächsten Karte, die sicher sticht',
+  'karte-abwerfen': 'Kannst du nicht stechen, wirf die schwächste ab',
+  'karte-heimholen': 'Mit zwei Stichen den sicheren Stecher ausspielen',
+  'karte-trumpf-ziehen': 'Mit Rechtem oder Guatem Trumpf spielen',
+  'karte-partnerstich': 'Im zweiten Stich den Partner ranlassen',
+  'blind-partner-gelegt': 'Hat dein Partner gelegt, bleib klein',
+  'blind-hoch': 'Ohne Wissen die höchste Karte',
+};
+
+const RULE_REASON: Record<string, string> = {
+  'ansage-schlag-meiste':
+    'Jede Karte des Schlags schlägt alle gewöhnlichen Trümpfe – je mehr du davon hast, desto mehr Stiche. Die Weli zählt doppelt: Als Schlag ist sie sicher der Rechte.',
+  'ansage-trumpf-rechter':
+    'Hältst du eine Karte des Schlags, mach ihre Farbe zum Trumpf: Dann hast du den Rechten und nicht der Gegner. Sonst die Farbe deines Guaten, sonst die längste.',
+  'ansage-schoenere':
+    'Die Schönere mischt auch dem anderen Ansager neu – er stimmt nur zu, wenn sein Blatt auch schwach ist. Schwach heißt: kein Paar, kein Ass, kein König.',
+  'ansage-schlagtausch':
+    'Mit einem Paar kannst du selbst einen guten Schlag ansagen; ohne gibst du nur etwas her.',
+  'bieten-halten-schwelle':
+    'Wer geht, gibt den alten Wert sicher ab; wer hält, gewinnt oder verliert den neuen. Halten lohnt sich schon, wenn deine Chance über 1 durch (2 mal neuer Wert) liegt – bei 3 also ab etwa 17 %.',
+  'bieten-vier':
+    'Lehnst du ab, bekommt der Gegner die Ablehnungspunkte sicher. Halten lohnt sich, solange deine Chance über (Wert minus Ablehnung) durch (2 mal Wert) liegt – mit den üblichen Werten ab 25 %.',
+  'bieten-sicher':
+    'Ist die Runde fast sicher dein, bringt jeder Punkt mehr etwas: Der Gegner geht und schenkt dir den Wert, oder er hält und zahlt drauf.',
+  'karte-partner-vorn':
+    'Was dein Partner schon hat, musst du nicht teurer machen. Stärke sparst du für einen Stich, den ihr sonst verliert.',
+  'karte-billig-stechen':
+    'Stechen musst du, aber nicht mit mehr als nötig. Nicht als Letzter nur mit einer Karte, die keine noch offene Karte mehr schlägt.',
+  'karte-abwerfen': 'Wenn der Stich weg ist, gib die Karte, die dir am wenigsten fehlt.',
+  'karte-heimholen':
+    'Mit zwei Stichen fehlt dir einer – eine Karte, die keiner mehr schlägt, holt ihn.',
+  'karte-trumpf-ziehen':
+    'Wird Trumpf ausgespielt, muss der wissende Gegner zugeben und verliert seine Trümpfe. Deinen Rechten oder Guaten behältst du für später.',
+  'karte-partnerstich':
+    'Dein blinder Partner hat den ersten Stich gesehen und kann jetzt etwas. Spielst du klein aus, darf er stechen.',
+  'blind-partner-gelegt':
+    'Dein Partner weiß Schlag und Trumpf – er weiß, ob sein Stich steht. Dann brauchst du keine starke Karte.',
+  'blind-hoch':
+    'Ohne Schlag und Trumpf zu kennen, ist eine hohe Karte die beste Wette. Hat im offenen ersten Stich ein bestimmter Rang gewonnen, ist der vermutlich Schlag.',
+};
+
+const HINT: Record<string, (p: TutorParams) => string> = {
+  'denkanstoss.ansage-schlag-meiste': () => 'Von welchem Rang hast du die meisten Karten?',
+  'denkanstoss.ansage-trumpf-rechter': () =>
+    'Hast du eine Karte des Schlags? In welcher Farbe wäre sie der Rechte?',
+  'denkanstoss.ansage-schoenere': () =>
+    'Wie viel ist dein Blatt wert – hast du ein Paar oder eine hohe Karte?',
+  'denkanstoss.ansage-schlagtausch': () => 'Was könntest du selbst als Schlag ansagen?',
+  'denkanstoss.bieten-halten-schwelle': (p) =>
+    `Was gibst du her, wenn du gehst – und wie wenig Chance reicht, damit sich Halten um ${p.wert} lohnt?`,
+  'denkanstoss.bieten-vier': () =>
+    'Was kostet dich das Ablehnen sicher, und wie viel Hoffnung ist noch drin?',
+  'denkanstoss.bieten-sicher': () =>
+    'Wie sicher ist die Runde dein? Wem schadet es, wenn sie mehr zählt?',
+  'denkanstoss.karte-partner-vorn': () => 'Wer liegt gerade vorn im Stich?',
+  'denkanstoss.karte-billig-stechen': () =>
+    'Welche deiner Karten sticht – und welche davon am billigsten?',
+  'denkanstoss.karte-abwerfen': () => 'Kannst du den Stich überhaupt noch holen?',
+  'denkanstoss.karte-heimholen': () =>
+    'Wie viele Stiche habt ihr – und welche Karte schlägt keiner mehr?',
+  'denkanstoss.karte-trumpf-ziehen': () =>
+    'Was muss der wissende Gegner tun, wenn du Trumpf ausspielst?',
+  'denkanstoss.karte-partnerstich': () => 'Was weiß dein Partner seit dem ersten Stich?',
+  'denkanstoss.blind-partner-gelegt': () =>
+    'Hat dein Partner schon gelegt? Er weiß, was Trumpf ist.',
+  'denkanstoss.blind-hoch': () => 'Was verrät dir der erste Stich über Schlag und Trumpf?',
+  'denkanstoss.ausnahme': () =>
+    'Die übliche Faustregel passt hier nicht ganz. Was ist diesmal anders?',
+  'denkanstoss.schlag': () => 'Welcher Schlag macht dein Blatt am stärksten?',
+  'denkanstoss.trumpf': () => 'Welche Farbe macht deine Karten am stärksten?',
+  'denkanstoss.card': () => 'Was brauchst du aus diesem Stich?',
+  'denkanstoss.respond': () => 'Wie stehen deine Chancen in dieser Runde?',
+  'denkanstoss.bieten': () => 'Wie sicher ist dir die Runde?',
+};
+
+export const TUTOR_TEXT = {
+  name: 'Max Weber',
+  initials: 'MW',
+  figureOpen: 'Max Weber fragen',
+  figureClose: 'Max Weber: Sprechblase schließen',
+  figureCaption: 'Max',
+  bubbleLabel: 'Max Weber, dein Trainer',
+  close: 'Schließen',
+  greeting: 'Servus! Was willst du wissen?',
+  nothingToAsk: 'Gerade gibt es nichts zu entscheiden. Frag mich, wenn du dran bist.',
+  finished: 'Die Runde ist vorbei. Unter „So wurde gespielt“ siehst du die Stiche.',
+  thinking: 'Moment, ich überleg …',
+  failed: 'Da habe ich mich verrechnet. Frag mich gleich noch einmal.',
+  autoIntro: 'Moment –',
+  askRecommend: 'Und was empfiehlst du?',
+  askWhy: 'Warum?',
+  askBetter: 'Was wäre besser gewesen?',
+  otherQuestion: 'Andere Frage',
+  thanks: 'Danke',
+  autoToggle: 'Von selbst melden',
+  autoHint: 'Max meldet sich nur in wichtigen Momenten.',
+  question(id: string, p: TutorParams, c?: TutorTextContext): string {
+    void c;
+    switch (id) {
+      case 'frage.ansage.schlag':
+        return 'Welchen Schlag soll ich ansagen?';
+      case 'frage.ansage.trumpf':
+        return 'Welchen Trumpf soll ich ansagen?';
+      case 'frage.antwort.gebot':
+        return `Halten oder gehen – es geht um ${p.wert}?`;
+      case 'frage.antwort.vier':
+        return `Die ${p.wert === 4 ? 'Vier' : 'Drei'} halten oder ablehnen?`;
+      case 'frage.antwort.schoenere':
+        return 'Der Schönere zustimmen?';
+      case 'frage.antwort.tausch':
+        return 'Den Schlagtausch annehmen?';
+      case 'frage.bieten':
+        return `Soll ich bieten (dann zählt die Runde ${p.wert})?`;
+      case 'frage.karte.welche':
+        return 'Welche Karte soll ich spielen?';
+      case 'frage.rueckblick.zug':
+        return 'War mein letzter Zug gut?';
+      default:
+        return id;
+    }
+  },
+  /** Denkanstoß; die Namen (`c`) braucht bisher kein Watten-Text, die Schnittstelle bleibt. */
+  hint(key: string, p: TutorParams, c?: TutorTextContext): string {
+    void c;
+    return HINT[key]?.(p) ?? 'Was ist hier das Wichtigste?';
+  },
+  ruleTitle: (id: string) => RULE_TITLE[id] ?? id,
+  ruleReason: (id: string) => RULE_REASON[id] ?? '',
+  recommend: (o: TutorOptionText) => `Ich würde ${doing(o)}.`,
+  margin: (
+    best: TutorOptionText,
+    next: TutorOptionText,
+    chance: number,
+    points: number,
+    rules: boolean,
+  ) =>
+    points < 0.15
+      ? `${upper(doing(best))} und ${doing(next)} sind fast gleichauf${rules ? ' – dann gilt die Faustregel' : ''}.`
+      : `${upper(doing(best))} gewinnt die Runde öfter als ${doing(next)}: etwa ${pct(chance)} mehr Gewinnchance, im Schnitt ${pts(points)} mehr.`,
+  noRule:
+    'Dafür habe ich keine einfache Faustregel – das sagt die Rechnung über viele mögliche Verteilungen.',
+  onlyRules: 'Ohne alle Stiche dieser Runde kann ich nicht rechnen; das ist nur die Faustregel.',
+  overruled: (id: string) => `Sonst gilt „${RULE_TITLE[id] ?? id}“ – hier bringt das weniger.`,
+  reviewMistake: (move: TutorOptionText, chance: number | null, points: number) =>
+    `${upper(doing(move))} hat dich etwas gekostet: ${chance !== null ? `etwa ${pct(chance)} Gewinnchance, ` : ''}im Schnitt ${pts(points)}.`,
+  reviewGood: (move: TutorOptionText) => `${upper(doing(move))} war gut.`,
+  reviewOkay: (move: TutorOptionText, best: TutorOptionText, points: number) =>
+    `${upper(doing(move))} geht, ${doing(best)} wäre etwas besser gewesen (im Schnitt ${pts(points)}).`,
+  reviewBetter: (best: TutorOptionText) => `Besser: ${doing(best)}.`,
+  reviewMisleading: (id: string) => `„${RULE_TITLE[id] ?? id}“ gilt oft – hier aber nicht.`,
+  historyMarks: (n: number) => (n === 1 ? '1 Hinweis' : `${n} Hinweise`),
+  historyNoMarks: 'Max Weber: kein teurer Fehler in dieser Runde.',
+  historyMore: (n: number) =>
+    n === 1 ? 'Dazu ein kleinerer Fehler.' : `Dazu ${n} kleinere Fehler.`,
+  historyWhere: (where: string) =>
+    ({
+      schlag: 'Bei der Ansage',
+      trumpf: 'Bei der Ansage',
+      respond: 'Beim Bieten',
+      bieten: 'Beim Bieten',
+    })[where] ?? 'Hier',
+  historyMark: (move: TutorOptionText, best: TutorOptionText, points: number) =>
+    `${upper(doing(move))} kostete im Schnitt ${pts(points)}; besser: ${doing(best)}.`,
+  historyIntro: (n: number) =>
+    n === 1 ? 'Eine Stelle bei den Stichen:' : `${n} Stellen bei den Stichen:`,
+  historyRule: (id: string) => `Faustregel: ${RULE_TITLE[id] ?? id}.`,
+  historyMarkLabel: 'Hinweis von Max',
+  lobbyTitle: 'Trainer',
+  lobbyOn: 'Max Weber schaut mir über die Schulter',
+  lobbyOnHint:
+    'Nur allein gegen Bots: Max rechnet in deinem Browser mit und hilft dir beim Watten – wenn du fragst, oder in wichtigen Momenten von selbst.',
+  lobbyAuto: 'Meldet sich in wichtigen Momenten von selbst',
+  lobbyAutoHint: 'Dann stellt er zuerst eine Frage – die Antwort gibt es nur, wenn du willst.',
+  tipLabel: 'Empfehlung von Max',
+};
+
+const upper = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);

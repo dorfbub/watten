@@ -1,9 +1,12 @@
 import { type Card, type HandView, type TableView, teamOf } from '@schafkopf/core';
 import { type CSSProperties, type KeyboardEvent, useEffect, useState } from 'react';
 import { TABLE_TEXT, UI_TEXT } from '../../i18n/de';
+import { TUTOR_TEXT } from '../../i18n/de';
+import { useTutor } from '../../tutor/context';
 import { Button, CardBack, CardView } from '../kit';
 import { type CardMark, type SeatInfo, cardMark, sortHand } from './layout';
 import { AnsagerMark, SeatStats, ansagerOf, pendingOf } from './Seats';
+import { TutorFigure } from './Tutor';
 
 interface Props {
   view: TableView;
@@ -40,11 +43,14 @@ function BietenButton({
   value,
   onBieten,
   off,
+  tip = false,
 }: {
   value: number;
   onBieten: () => void;
   /** Gerade nicht erlaubt: Der Knopf behält seinen Platz, ist aber unsichtbar. */
   off: boolean;
+  /** Max empfiehlt zu bieten. */
+  tip?: boolean;
 }) {
   const [sent, setSent] = useState(false);
   useEffect(() => {
@@ -53,7 +59,9 @@ function BietenButton({
     return () => clearTimeout(id);
   }, [sent]);
   return (
-    <span className={`eigen__kontra eigen__bieten${off ? ' eigen__bieten--aus' : ''}`}>
+    <span
+      className={`eigen__kontra eigen__bieten${off ? ' eigen__bieten--aus' : ''}${tip ? ' eigen__kontra--tipp' : ''}`}
+    >
       <Button
         size="small"
         disabled={sent || off}
@@ -74,6 +82,8 @@ function BietenButton({
 
 /** Eigener Platz unten: Name, Team, Hinweis „Du bist dran“, Bieten und die Hand als Fächer. */
 export function OwnSeat({ view, hand, seats, onPlay, onBieten }: Props) {
+  const tutor = useTutor();
+  const tip = tutor?.snap.tip ?? null;
   if (view.you === null) {
     return (
       <footer className="eigen">
@@ -101,8 +111,9 @@ export function OwnSeat({ view, hand, seats, onPlay, onBieten }: Props) {
 
   return (
     <footer
-      className={`eigen${myTurn ? ' eigen--dran' : ''}${teamOf(me) === 0 ? ' eigen--team-a' : ' eigen--team-b'}`}
+      className={`eigen${myTurn ? ' eigen--dran' : ''}${teamOf(me) === 0 ? ' eigen--team-a' : ' eigen--team-b'}${tutor ? ' eigen--trainer' : ''}`}
     >
+      <TutorFigure place="eigen" />
       <div className="eigen__info">
         <span className="eigen__avatar" aria-hidden="true">
           {seats.nameOf(me).slice(0, 1).toUpperCase()}
@@ -128,6 +139,7 @@ export function OwnSeat({ view, hand, seats, onPlay, onBieten }: Props) {
           value={hand.bidding.value}
           onBieten={onBieten}
           off={!canBid}
+          tip={tip?.type === 'bieten' && tip.bid}
         />
       </div>
       {/* Die Handzeile behält ihre Höhe auch ohne Karten – sonst wächst der Tisch nach. */}
@@ -153,11 +165,13 @@ export function OwnSeat({ view, hand, seats, onPlay, onBieten }: Props) {
               const playable = legal.has(card);
               const locked = hand.phase === 'playing' && myTurn && !asked && !playable;
               const mark = hand.knows ? cardMark(card, hand, view.rules) : null;
+              const tipped = tip?.type === 'card' && tip.card === card && playable;
               return (
                 <span
                   key={card}
-                  className={`hand__platz${mark ? ` hand__platz--${mark}` : ''}`}
+                  className={`hand__platz${mark ? ` hand__platz--${mark}` : ''}${tipped ? ' hand__platz--tipp' : ''}`}
                   style={{ '--d': i - (n - 1) / 2, '--i': i } as CSSProperties}
+                  title={tipped ? TUTOR_TEXT.tipLabel : undefined}
                 >
                   <CardView
                     card={card}
