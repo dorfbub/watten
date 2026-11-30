@@ -5,14 +5,15 @@
  * (Zustand, Aktion) → neuer Zustand oder Regelfehler. Kein I/O, keine Zeit, Zufall nur aus dem
  * Seed.
  *
- * Gerüst (W3): Typen und Sitzfolge; gegeben wird in `deal.ts`. Ansage und Stiche folgen in W5a,
- * Bieten in W5b.
+ * Gegeben wird in `deal.ts`. Ansage, Schönere, Schlagtausch und Stiche seit W5a; Bieten und
+ * „die Vier“ folgen in W5b.
  */
 
-import type { Seed } from '../rng';
+import { type Seed, createRng, shuffle } from '../rng';
 import type { Card, Rank, Suit } from './cards';
 import type { BiddingState, Question } from './questions';
 import type { RuleSet } from './rules';
+import { type RankContext, trickWinner, variantOf } from './variants';
 
 /**
  * Sitzplatz 0..3, im Uhrzeigersinn. Als Typ `number` (nicht `0 | 1 | 2 | 3`), damit das Netz
@@ -133,8 +134,297 @@ export type RuleError =
 
 export type ActionResult = { ok: true; state: HandState } | { ok: false; error: RuleError };
 
-/** Platzhalter bis W5a: Noch ist keine Aktion umgesetzt, jede wird abgelehnt. */
-export const applyAction: (state: HandState, action: Action) => ActionResult = () => ({
-  ok: false,
-  error: 'wrong_phase',
-});
+// --- Abgeleitete Größen (Entwurf 5.2) -------------------------------------------------------
+
+/** Die beiden Ansager: Vorhand und Geber (nach einem Schlagtausch dieselben, nur vertauscht). */
+export function ansager(state: Pick<HandState, 'dealer'>): [Seat, Seat] {
+  return [forehand(state), state.dealer];
+}
+
+export function isAnsager(state: Pick<HandState, 'dealer'>, seat: Seat): boolean {
+  return ansager(state).includes(seat);
+}
+
+/** Wer sagt den Schlag an? Normal die Vorhand, nach einem Schlagtausch der Geber. */
+export function schlagAnsager(state: Pick<HandState, 'dealer' | 'ansage'>): Seat {
+  return state.ansage.swapped ? state.dealer : forehand(state);
+}
+
+/** Wer sagt den Trumpf an? Normal der Geber, nach einem Schlagtausch die Vorhand. */
+export function trumpfAnsager(state: Pick<HandState, 'dealer' | 'ansage'>): Seat {
+  return state.ansage.swapped ? forehand(state) : state.dealer;
+}
+
+/** Kennt der Sitz Schlag und Trumpf? Im Blindwatten nur die Ansager, offen alle (REGELN 4.4). */
+export function isKnowing(state: Pick<HandState, 'dealer' | 'rules'>, seat: Seat): boolean {
+  return !state.rules.blind || isAnsager(state, seat);
+}
+
+/** Schlag und Trumpf, sobald beide angesagt sind; sonst `null`. */
+export function rankContext(state: Pick<HandState, 'ansage' | 'rules'>): RankContext | null {
+  const { schlag, trumpf } = state.ansage;
+  return schlag !== null && trumpf !== null ? { schlag, trumpf, rules: state.rules } : null;
+}
+
+/** Gewonnene Stiche je Team. */
+export function tricksWon(state: Pick<HandState, 'tricks'>): [number, number] {
+  const won: [number, number] = [0, 0];
+  for (const t of state.tricks) won[teamOf(t.winner)]++;
+  return won;
+}
+
+/** Stiche, die ein Team zum Gewinn der Runde braucht (REGELN 3.6). */
+export const TRICKS_TO_WIN = 3;
+
+// --- Erlaubte Aktionen (Entwurf 5.4) --------------------------------------------------------
+
+/**
+ * Erlaubte Karten für `seat`, wenn er jetzt legen dürfte. Blinde Spieler dürfen jede Karte legen
+ * (REGELN 4.4); für Wissende gilt die Zugebepflicht der Variante. Leer, wenn er nicht am Zug ist.
+ */
+export function legalCards(state: HandState, seat: Seat): Card[] {
+  if (state.phase !== 'playing' || state.question !== null || state.turn !== seat) return [];
+  const hand = state.hands[seat]!;
+  const ctx = rankContext(state);
+  if (ctx === null || !isKnowing(state, seat)) return [...hand];
+  return variantOf(state.rules).legalCards(hand, { ...ctx, trick: state.currentTrick.cards });
+}
+
+/**
+ * Alles, was `seat` jetzt tun darf – auch außerhalb der Reihe. Die vorsichtige Wahl steht vorn
+ * (ablehnen, sonst der erste Schlag bzw. die erste Karte): Der Host nimmt für einen fehlerhaften
+ * Bot `legalActions[0]`.
+ */
+export function legalActions(state: HandState, seat: Seat): PlayerAction[] {
+  const q = state.question;
+  if (q !== null) {
+    if (!q.to.includes(seat)) return [];
+    // Gebot und Vier (W5b): halten zuerst; Schönere und Schlagtausch: ablehnen zuerst.
+    return q.kind === 'gebot' || q.kind === 'vier'
+      ? [
+          { type: 'respond', accept: true },
+          { type: 'respond', accept: false },
+        ]
+      : [
+          { type: 'respond', accept: false },
+          { type: 'respond', accept: true },
+        ];
+  }
+  if (state.phase === 'ansage') return ansageActions(state, seat);
+  if (state.phase === 'playing') {
+    return legalCards(state, seat).map((c): PlayerAction => ({ type: 'play', card: c }));
+  }
+  return [];
+}
+
+function ansageActions(state: HandState, seat: Seat): PlayerAction[] {
+  const actions: PlayerAction[] = [];
+  const { step } = state.ansage;
+  if (step === 'schlag' && seat === schlagAnsager(state)) {
+    for (const rank of variantOf(state.rules).schlaege(state.rules)) {
+      actions.push({ type: 'schlag', rank });
+    }
+  }
+  if (step === 'trumpf' && seat === trumpfAnsager(state)) {
+    for (const suit of SUIT_ORDER) actions.push({ type: 'trumpf', suit });
+  }
+  if (canAskSchoenere(state, seat)) actions.push({ type: 'schoenere' });
+  if (canAskSchlagtausch(state, seat)) actions.push({ type: 'schlagtausch' });
+  return actions;
+}
+
+const SUIT_ORDER: readonly Suit[] = ['eichel', 'gras', 'herz', 'schellen'];
+
+/** Schönere: nur Ansager, nur vor dem Schlag, einmal je Ansager und Runde (REGELN 4.9, A7). */
+function canAskSchoenere(state: HandState, seat: Seat): boolean {
+  return (
+    state.rules.schoenere &&
+    state.phase === 'ansage' &&
+    state.ansage.step === 'schlag' &&
+    state.question === null &&
+    isAnsager(state, seat) &&
+    !state.ansage.schoenereBy.includes(seat)
+  );
+}
+
+/** Schlagtausch: nur Ansager, nur vor dem Schlag, einmal je Runde (REGELN 4.9, A8). */
+function canAskSchlagtausch(state: HandState, seat: Seat): boolean {
+  return (
+    state.rules.schlagtausch &&
+    state.phase === 'ansage' &&
+    state.ansage.step === 'schlag' &&
+    state.question === null &&
+    isAnsager(state, seat) &&
+    !state.ansage.schlagtauschAsked
+  );
+}
+
+// --- Aktionen anwenden ----------------------------------------------------------------------
+
+const fail = (error: RuleError): ActionResult => ({ ok: false, error });
+const ok = (state: HandState): ActionResult => ({ ok: true, state });
+
+/** (Zustand, Aktion) → neuer Zustand oder Regelfehler. Verändert `state` nie. */
+export function applyAction(state: HandState, action: Action): ActionResult {
+  if (state.phase === 'finished') return fail('wrong_phase');
+  if (action.type === 'respond') return respond(state, action.seat, action.accept);
+  if (state.question !== null) return fail('question_open');
+  switch (action.type) {
+    case 'schlag':
+      return sayRank(state, action.seat, action.rank);
+    case 'trumpf':
+      return saySuit(state, action.seat, action.suit);
+    case 'schoenere':
+      return askSchoenere(state, action.seat);
+    case 'schlagtausch':
+      return askSchlagtausch(state, action.seat);
+    case 'play':
+      return play(state, action.seat, action.card);
+    case 'bieten':
+      // Bieten kommt mit W5b.
+      return fail('illegal_bid');
+    case 'maschine':
+      return fail('not_allowed');
+  }
+}
+
+function sayRank(state: HandState, seat: Seat, rank: Rank): ActionResult {
+  if (state.phase !== 'ansage' || state.ansage.step !== 'schlag') return fail('wrong_phase');
+  if (seat !== schlagAnsager(state)) return fail('not_your_turn');
+  if (!variantOf(state.rules).schlaege(state.rules).includes(rank)) return fail('illegal_schlag');
+  return ok({
+    ...state,
+    turn: trumpfAnsager(state),
+    ansage: { ...state.ansage, step: 'trumpf', schlag: rank },
+  });
+}
+
+function saySuit(state: HandState, seat: Seat, suit: Suit): ActionResult {
+  if (state.phase !== 'ansage' || state.ansage.step !== 'trumpf') return fail('wrong_phase');
+  if (seat !== trumpfAnsager(state)) return fail('not_your_turn');
+  if (!SUIT_ORDER.includes(suit)) return fail('illegal_trumpf');
+  // Ausgespielt wird immer von der Vorhand, auch nach einem Schlagtausch. „Die Vier“ (W5b) wird
+  // hier als Rückfrage gestellt.
+  return ok({
+    ...state,
+    phase: 'playing',
+    turn: forehand(state),
+    ansage: { ...state.ansage, step: 'done', trumpf: suit },
+    currentTrick: { leader: forehand(state), cards: [] },
+  });
+}
+
+function otherAnsager(state: HandState, seat: Seat): Seat {
+  const [a, b] = ansager(state);
+  return seat === a ? b : a;
+}
+
+function askSchoenere(state: HandState, seat: Seat): ActionResult {
+  if (!state.rules.schoenere) return fail('not_allowed');
+  if (state.phase !== 'ansage' || state.ansage.step !== 'schlag') return fail('wrong_phase');
+  if (!canAskSchoenere(state, seat)) return fail('not_allowed');
+  return ok({
+    ...state,
+    question: { kind: 'schoenere', from: seat, to: [otherAnsager(state, seat)] },
+    ansage: { ...state.ansage, schoenereBy: [...state.ansage.schoenereBy, seat] },
+  });
+}
+
+function askSchlagtausch(state: HandState, seat: Seat): ActionResult {
+  if (!state.rules.schlagtausch) return fail('not_allowed');
+  if (state.phase !== 'ansage' || state.ansage.step !== 'schlag') return fail('wrong_phase');
+  if (!canAskSchlagtausch(state, seat)) return fail('not_allowed');
+  return ok({
+    ...state,
+    question: { kind: 'schlagtausch', from: seat, to: [otherAnsager(state, seat)] },
+    ansage: { ...state.ansage, schlagtauschAsked: true },
+  });
+}
+
+function respond(state: HandState, seat: Seat, accept: boolean): ActionResult {
+  const q = state.question;
+  if (q === null) return fail('no_question');
+  if (!q.to.includes(seat)) return fail('not_asked');
+  const cleared: HandState = { ...state, question: null };
+  switch (q.kind) {
+    case 'schoenere':
+      return ok(accept ? redealAnsager(cleared) : cleared);
+    case 'schlagtausch':
+      return ok(
+        accept
+          ? { ...cleared, ansage: { ...cleared.ansage, swapped: true }, turn: cleared.dealer }
+          : cleared,
+      );
+    case 'gebot':
+    case 'vier':
+    case 'behalten':
+      // Kommen mit W5b (Gebot, Vier) und W4 (Behalten); bis dahin stellt sie der Kern nie.
+      return fail('not_allowed');
+  }
+}
+
+/**
+ * Schönere angenommen (REGELN 4.9, A7): Beide Ansager legen ihre Karten zurück, diese zehn Karten
+ * werden mit dem Reststapel ohne die Abhebekarte neu gemischt, beide bekommen fünf neue. Die
+ * blinden Spieler behalten ihre Karten. Gemischt wird mit einem aus dem Seed abgeleiteten Seed, je
+ * Schönere ein anderer.
+ */
+function redealAnsager(state: HandState): HandState {
+  const [vorhand, geber] = ansager(state);
+  const pool = [
+    ...state.hands[vorhand]!,
+    ...state.hands[geber]!,
+    ...state.stock.slice(0, -1), // ohne die Abhebekarte, die unten liegen bleibt
+  ];
+  const n = state.ansage.schoenereBy.length;
+  const [a, b, c, d] = state.seed;
+  const derived = [a, b, c, (d + Math.imul(0x9e3779b9, n)) >>> 0] as const;
+  const mixed = shuffle(pool, createRng(derived));
+  const hands = state.hands.map((h) => [...h]);
+  hands[vorhand] = mixed.slice(0, 5);
+  hands[geber] = mixed.slice(5, 10);
+  return {
+    ...state,
+    hands,
+    stock: [...mixed.slice(10), state.cutCard],
+    turn: schlagAnsager(state),
+  };
+}
+
+function play(state: HandState, seat: Seat, c: Card): ActionResult {
+  if (state.phase !== 'playing') return fail('wrong_phase');
+  if (seat !== state.turn) return fail('not_your_turn');
+  if (!legalCards(state, seat).includes(c)) return fail('illegal_card');
+  const ctx = rankContext(state)!;
+  const hands = state.hands.map((h, i) => (i === seat ? h.filter((x) => x !== c) : h));
+  const cards = [...state.currentTrick.cards, c];
+  const leader = state.currentTrick.leader;
+  if (cards.length < SEATS) {
+    return ok({ ...state, hands, currentTrick: { leader, cards }, turn: (seat + 1) % SEATS });
+  }
+  const winner = (leader + trickWinner(cards, ctx)) % SEATS;
+  const tricks = [...state.tricks, { leader, cards, winner }];
+  const next: HandState = {
+    ...state,
+    hands,
+    tricks,
+    currentTrick: { leader: winner, cards: [] },
+    turn: winner,
+  };
+  const won = tricksWon(next);
+  const team = won[0] >= TRICKS_TO_WIN ? 0 : won[1] >= TRICKS_TO_WIN ? 1 : null;
+  if (team === null) return ok(next);
+  return ok({
+    ...next,
+    phase: 'finished',
+    result: {
+      winner: team,
+      points: state.bidding.value,
+      reason: 'stiche',
+      schlag: ctx.schlag,
+      trumpf: ctx.trumpf,
+      tricks: won,
+      value: state.bidding.value,
+    },
+  });
+}
