@@ -22,7 +22,7 @@ dauerhaft geht:
   ändern**. Spielspezifisches hinter eine schmale Schnittstelle ziehen, statt es quer zu verteilen.
 - Schafkopf-Code nicht umbenennen oder umformatieren, solange er noch gebraucht wird – jeder
   Kosmetik-Diff macht spätere Merges teurer.
-- Was aus dem Schafkopf wegfällt (Spielarten, Tutor, Faustregeln), wird gelöscht, nicht
+- Was aus dem Schafkopf wegfällt (Spielarten, Faustregel-PDF), wird gelöscht, nicht
   auskommentiert.
 
 Bewusste Abweichung vom Backlog des Schafkopf-Repos: Dort war „integrieren statt forken“ empfohlen.
@@ -63,8 +63,10 @@ Sonnet für klar beschriebene Umsetzung.
 
 - **Umfang:** Name und Texte auf Watten umstellen (README, `CLAUDE.md`, PWA-Manifest, Titel,
   Startbildschirm-Texte in `apps/web/src/i18n/de.ts`), Schafkopf-Doku, die nicht mehr gilt
-  (`STRATEGIEN.md`, Faustregel-PDF, `entwurf-sonderspiele.md`, Schafkopf-`REGELN.md`), entfernen;
-  `packages/tutor` entfernen. Deploy nach GitHub Pages vorbereiten: Der Job läuft erst, wenn die
+  (Faustregel-PDF samt `docs/faustregeln/`, `entwurf-sonderspiele.md`), entfernen. **Der Tutor
+  bleibt** (`packages/tutor`, `docs/STRATEGIEN.md`, Trainer am Tisch): Er wird in W16 auf Watten
+  umgebaut. Sobald der Kern auf Watten umgestellt wird (W3), wird er vom Tisch abgeklemmt und aus
+  Typprüfung und Tests genommen, aber nicht gelöscht. Deploy nach GitHub Pages vorbereiten: Der Job läuft erst, wenn die
   Repo-Variable `PAGES` auf `true` steht (Pages braucht ein öffentliches Repo oder GitHub Pro).
   Abschnitt „Upstream mergen“ in `CLAUDE.md` mit den Regeln oben.
 - **Nicht:** Spiellogik anfassen – der Kern bleibt bis W3 Schafkopf, die App bleibt lauffähig.
@@ -102,7 +104,8 @@ Sonnet für klar beschriebene Umsetzung.
 ### W3 · Kartenmodell mit Weli
 
 - **Umfang:** Rang `6` und die Weli (Schellen-6) im Kartenmodell; Blatt je Variante (bayerisch 32,
-  Südtiroler 33 Karten). Augenzählung des Schafkopfs entfällt. Kartenbild: Das Salzburger Set hat
+  Südtiroler 33 Karten). Augenzählung des Schafkopfs entfällt. Den Tutor (`packages/tutor`) vom
+  Tisch abklemmen und aus Typprüfung und Tests nehmen, nicht löschen (W16 baut ihn um). Kartenbild: Das Salzburger Set hat
   die Weli schon (U9 im Schafkopf), das bayerische nicht – solange zeigt die Lobby für Südtiroler
   Watten nur Sets mit Weli an (siehe W13).
 - **Abnahme:** Tests für Blatt, Kennungen und Mischen beider Varianten.
@@ -190,7 +193,8 @@ Sonnet für klar beschriebene Umsetzung.
 
 - **W14 · Zu zweit und zu dritt** (beide Varianten kennen es).
 - **W15 · Weitere Südtiroler Formen:** Kritisch Watten, Ladinisch, offenes Watten als eigene Form.
-- **W16 · Trainer** nach Vorbild von Max im Schafkopf (erst wenn W11 steht).
+- **W16 · Trainer:** den vorhandenen Tutor (`packages/tutor`, Max) auf Watten umbauen und wieder an
+  den Tisch hängen (erst wenn W11 steht).
 - **W17 · Sechs Spieler in zwei Dreierteams** (Südtirol).
 
 ## Entscheidungen von Lukas (30.11.2026)
