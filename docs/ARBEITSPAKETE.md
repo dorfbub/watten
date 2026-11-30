@@ -41,16 +41,21 @@ spielbaren Tisch.
 | 0      | Grundlage                        | W0, W1, W2, W2b |
 | 1      | Südtiroler Kern (parallel)       | W3, W5a, W5b    |
 | 2      | Spielbar mit Freunden (Südtirol) | W7, W8, W6      |
-| 3      | Bayerisch                        | W4, W9          |
-| 4      | Bots                             | W10, W11        |
-| 5      | Veröffentlichen und Feinschliff  | W12, W13        |
+| 3      | Veröffentlichen (vorgezogen)     | W12             |
+| 4      | Bots und Trainer (Südtirol)      | W10, W11, W16   |
+| 5      | Bayerisch                        | W4, W9          |
+| 6      | Feinschliff                      | W13             |
 | später | Ausbau (Backlog)                 | W14–W17         |
 
 Abhängigkeiten: W0 und W1 parallel; W1 → W2 → W3 → W5a → W5b → W7 → W8. W2b läuft im
 Schafkopf-Repo parallel zu W3–W5b und wird vor W7 hereingemergt (fehlt es dann, macht W7 die
 Host-Umstellung selbst). W6 braucht W7 (besser nach W8, beide berühren die Lobby). W4 braucht W5b
 und kommt nach W8. W9 braucht W4 und W8. W10 braucht W7 (Südtirol zuerst, bayerisch nach W4), W11
-braucht W10. W12 nach W8.
+braucht W10. W12 nach W8. W16 braucht W11.
+
+**Neue Reihenfolge (Lukas, 30.11.2026):** Nach W6 erst veröffentlichen (W12), dann Bots und
+Trainer für Südtirol (W10 → W11 → W16); bayerisches Watten (W4, W9) und W13 danach. Die
+Abschnitte unten stehen noch in der alten Reihenfolge.
 
 ## Welches Modell für welches Paket
 
@@ -355,7 +360,8 @@ Alles in `packages/core/src/watten/`, erreichbar über `@schafkopf/core/watten`,
 - **W14 · Zu zweit und zu dritt** (beide Varianten kennen es).
 - **W15 · Weitere Südtiroler Formen:** Kritisch Watten, Ladinisch, offenes Watten als eigene Form.
 - **W16 · Trainer:** den vorhandenen Tutor (`packages/tutor`, Max) auf Watten umbauen und wieder an
-  den Tisch hängen (erst wenn W11 steht).
+  den Tisch hängen (erst wenn W11 steht). Seit dem 30.11.2026 in Stufe 4 vorgezogen, vor
+  Bayerisch.
 - **W17 · Sechs Spieler in zwei Dreierteams** (Südtirol).
 
 ## Entscheidungen von Lukas (30.11.2026)
@@ -367,5 +373,7 @@ Alles in `packages/core/src/watten/`, erreichbar über `@schafkopf/core/watten`,
 4. **Bieten jederzeit**, nicht nur wenn man am Zug ist.
 5. **Kritische im Südtiroler Spiel erst später** (W15).
 6. **Repo öffentlich**, sobald es spielbar ist (W12).
-7. **W2-Entwurf abgenommen:** alle Empfehlungen F1–F12 aus [entwurf-kern.md](entwurf-kern.md)
+7. **Neue Reihenfolge:** nach W6 veröffentlichen, dann Bots und Trainer (W10, W11, W16), Bayerisch
+   danach (30.11.2026).
+8. **W2-Entwurf abgenommen:** alle Empfehlungen F1–F12 aus [entwurf-kern.md](entwurf-kern.md)
    übernommen, darunter der neue Schnitt (W2b, W5a/W5b, W7 als Umschalten, W4 nach W8).
