@@ -193,6 +193,12 @@ Alles in `packages/core/src/watten/`, erreichbar über `@schafkopf/core/watten`,
 
 ### W8 · Watten-Tisch
 
+- **Grundsatz (Lukas, 30.11.2026):** Der Schafkopf-Tisch wird **übernommen, nicht neu gebaut**:
+  Sitzordnung, Hand, Stichmitte, Karten-Animationen, Kopfzeile, Hinweise, Abrechnungs- und
+  Ergebnis-Dialoge, Layout für Handy hoch/quer und Desktop. Neu sind nur die Watten-Teile, z. B.
+  Animationen fürs Abheben (Abhebekarte zeigen) und dafür, dass die Ansager ihre Karten zuerst
+  sehen, während die anderen noch verdeckt halten. Was der Schafkopf-Tisch an Spielarten-Wissen
+  enthält (Ansage-Dialoge, Kontra, Laufende), wird ersetzt, nicht daneben gestellt.
 - **Umfang:** auf dem Prüftisch aufbauend: Oberfläche für vier Spieler in zwei Teams: Ansage von
   Schlag und Trumpf (verdeckt beim Blindwatten), Schönere/Schlagtausch, Bieten-Knopf jederzeit,
   Frage-Leiste (halten/gehen, halten und bieten, ja/nein), offener erster Stich, kein Dialog
