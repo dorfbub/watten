@@ -1,20 +1,17 @@
-import { type Card, type HandView, type TableView, tricksPlayed } from '@schafkopf/core';
+import { type Card, type HandView, type TableView, teamOf } from '@schafkopf/core';
 import { type CSSProperties, type KeyboardEvent, useEffect, useState } from 'react';
-import { TABLE_TEXT, TUTOR_TEXT, UI_TEXT } from '../../i18n/schafkopf';
-import { useTutor } from '../../tutor/context';
-import { Button, CardView } from '../kit';
-import type { SeatInfo } from './layout';
-import { sortHand } from './layout';
-import { TutorFigure } from './Tutor';
-import { DoublingMarks, PartyMarks, SeatStats, hasDoubled, inParty } from './Seats';
+import { TABLE_TEXT, UI_TEXT } from '../../i18n/de';
+import { Button, CardBack, CardView } from '../kit';
+import { type CardMark, type SeatInfo, cardMark, sortHand } from './layout';
+import { AnsagerMark, SeatStats, ansagerOf, pendingOf } from './Seats';
 
 interface Props {
   view: TableView;
   hand: HandView;
   seats: SeatInfo;
   onPlay: (card: Card) => void;
-  /** Kontra bzw. Re sagen (K4). */
-  onDouble: () => void;
+  /** Jederzeit bieten (solange `legalActions` es enthält). */
+  onBieten: () => void;
 }
 
 /** Pfeiltasten wandern durch die spielbaren Karten der Hand. */
@@ -29,51 +26,54 @@ function moveFocus(e: KeyboardEvent<HTMLDivElement>) {
   e.preventDefault();
 }
 
+const MARK_TEXT: Record<Exclude<CardMark, null>, string> = {
+  guate: TABLE_TEXT.markGuate,
+  rechter: TABLE_TEXT.markRechter,
+  schlag: TABLE_TEXT.markSchlag,
+};
+
 /**
- * Knopf „Kontra“ bzw. „Re“ (K4) – nur, solange der Kern es erlaubt. Nach dem Klick verschwindet
- * er mit der nächsten Sicht von selbst; bis dahin ist er kurz gesperrt, damit kein Doppelklick
- * ankommt.
+ * Knopf „Bieten“ – für jeden Sitz, sobald der Kern es erlaubt, auch außerhalb der Reihe. Nach dem
+ * Klick ist er kurz gesperrt, damit kein Doppelklick ankommt; die nächste Sicht nimmt ihn weg.
  */
-function DoubleButton({
-  hand,
-  onDouble,
-  tip,
+function BietenButton({
+  value,
+  onBieten,
+  off,
 }: {
-  hand: HandView;
-  onDouble: () => void;
-  /** Max Weber empfiehlt Kontra bzw. Re (T2). */
-  tip: boolean;
+  value: number;
+  onBieten: () => void;
+  /** Gerade nicht erlaubt: Der Knopf behält seinen Platz, ist aber unsichtbar. */
+  off: boolean;
 }) {
-  const re = hand.doubling.kontra !== null;
   const [sent, setSent] = useState(false);
-  // Kommt keine Antwort an (Verbindung hakt, Host lehnt ab), wird der Knopf wieder frei.
   useEffect(() => {
     if (!sent) return;
     const id = setTimeout(() => setSent(false), 2000);
     return () => clearTimeout(id);
   }, [sent]);
   return (
-    <span className={`eigen__kontra${tip ? ' eigen__kontra--tipp' : ''}`}>
+    <span className={`eigen__kontra eigen__bieten${off ? ' eigen__bieten--aus' : ''}`}>
       <Button
         size="small"
-        disabled={sent}
-        aria-label={re ? TABLE_TEXT.reLabel : TABLE_TEXT.kontraLabel}
+        disabled={sent || off}
+        tabIndex={off ? -1 : undefined}
+        aria-hidden={off || undefined}
+        aria-label={TABLE_TEXT.bietenLabel(value + 1)}
         onClick={() => {
           setSent(true);
-          onDouble();
+          onBieten();
         }}
       >
-        {re ? TABLE_TEXT.re : TABLE_TEXT.kontra}
+        {TABLE_TEXT.bieten}
       </Button>
-      <span className="eigen__kontra-hinweis">{TABLE_TEXT.kontraHint}</span>
+      <span className="eigen__kontra-hinweis">{TABLE_TEXT.bietenHint}</span>
     </span>
   );
 }
 
-/** Eigener Platz unten: Name, Stand, Hinweis „Du bist dran“ und die Hand als Fächer. */
-export function OwnSeat({ view, hand, seats, onPlay, onDouble }: Props) {
-  const tutor = useTutor();
-  const tutorTip = tutor?.snap.tip ?? null;
+/** Eigener Platz unten: Name, Team, Hinweis „Du bist dran“, Bieten und die Hand als Fächer. */
+export function OwnSeat({ view, hand, seats, onPlay, onBieten }: Props) {
   if (view.you === null) {
     return (
       <footer className="eigen">
@@ -82,23 +82,27 @@ export function OwnSeat({ view, hand, seats, onPlay, onDouble }: Props) {
     );
   }
   const me = view.you;
-  // Empfehlung des Trainers (ab der zweiten Stufe der Antwort) am Tisch sichtbar machen.
-  const tip = tutorTip;
-  const myTurn = hand.turn === me && hand.phase !== 'finished';
-  const cards = sortHand(hand.hand, hand.contract, tricksPlayed(hand));
-  const n = cards.length;
-  const turnText =
-    hand.phase === 'bidding'
-      ? TABLE_TEXT.yourTurnBid
-      : hand.phase === 'prelude'
-        ? TABLE_TEXT.yourTurnWedding
-        : TABLE_TEXT.yourTurnPlay;
+  const asked = hand.question?.to.includes(me) ?? false;
+  const myTurn = pendingOf(hand).includes(me);
+  const ansager = ansagerOf(hand);
+  const turnText = asked
+    ? TABLE_TEXT.yourTurnAsked
+    : hand.phase === 'ansage'
+      ? me === ansager.schlag && !hand.ansage.schlagSaid
+        ? TABLE_TEXT.yourTurnSchlag
+        : TABLE_TEXT.yourTurnTrumpf
+      : TABLE_TEXT.yourTurnPlay;
+  const legal = new Set(hand.legalActions.flatMap((a) => (a.type === 'play' ? [a.card] : [])));
+  const canBid = hand.legalActions.some((a) => a.type === 'bieten');
+  // Bis die Ansage fertig ist, halten die anderen ihre Karten verdeckt (REGELN 3.2).
+  const hidden = hand.hand.length === 0 && hand.handSizes[me]! > 0;
+  const cards = sortHand(hand.hand, hand, view.rules);
+  const n = hidden ? hand.handSizes[me]! : cards.length;
 
   return (
     <footer
-      className={`eigen${myTurn ? ' eigen--dran' : ''}${inParty(hand, me) ? ' eigen--partei' : ''}${tutor ? ' eigen--trainer' : ''}`}
+      className={`eigen${myTurn ? ' eigen--dran' : ''}${teamOf(me) === 0 ? ' eigen--team-a' : ' eigen--team-b'}`}
     >
-      <TutorFigure place="eigen" />
       <div className="eigen__info">
         <span className="eigen__avatar" aria-hidden="true">
           {seats.nameOf(me).slice(0, 1).toUpperCase()}
@@ -111,57 +115,59 @@ export function OwnSeat({ view, hand, seats, onPlay, onDouble }: Props) {
         <span className="eigen__name">{seats.nameOf(me)}</span>
         {hand.dealer === me && <span className="visually-hidden">{UI_TEXT.seatDealer}</span>}
         <span className="eigen__stand">
-          <SeatStats view={view} hand={hand} seat={me} />
+          <SeatStats hand={hand} seat={me} />
         </span>
-        {/* Eigene Zeile, die auf schmalem Bildschirm immer da ist (auch leer): Spielschild und
-            Marken erscheinen mitten im Spielabend, und der Tisch darf dabei nicht springen. */}
         <span className="eigen__marken">
-          {inParty(hand, me) && <PartyMarks hand={hand} seat={me} />}
-          {hasDoubled(hand, me) && <DoublingMarks hand={hand} seat={me} />}
+          <AnsagerMark hand={hand} seat={me} />
         </span>
-        {/* Steht immer da (unsichtbar, wenn andere dran sind), damit die Zeile gleich umbricht
-            und der Tisch nicht springt. */}
+        {/* Steht immer da (unsichtbar, wenn andere dran sind), damit der Tisch nicht springt. */}
         <strong className={`eigen__dran${myTurn ? '' : ' eigen__dran--aus'}`}>{turnText}</strong>
-        {hand.canDouble && (
-          <DoubleButton
-            key={`${view.handNo}-${hand.doubling.kontra}`}
-            hand={hand}
-            onDouble={onDouble}
-            tip={tip?.type === 'double' && tip.double}
-          />
-        )}
+        {/* Steht immer da (unsichtbar, solange Bieten nicht geht), damit der Tisch nicht springt. */}
+        <BietenButton
+          key={`${view.handNo}-${hand.bidding.value}-${hand.bidding.history.length}`}
+          value={hand.bidding.value}
+          onBieten={onBieten}
+          off={!canBid}
+        />
       </div>
-      {/*
-       * Die Handzeile bleibt auch ohne Karten stehen und behält ihre Höhe – sonst wächst der
-       * Tisch beim Legen der letzten Karte nach (Fehler vom Spielabend).
-       */}
+      {/* Die Handzeile behält ihre Höhe auch ohne Karten – sonst wächst der Tisch nach. */}
       <div
-        className="hand"
+        className={`hand${hidden ? ' hand--verdeckt' : ' hand--offen'}`}
         role="group"
-        aria-label={TABLE_TEXT.hand}
+        aria-label={hidden ? TABLE_TEXT.handHidden : TABLE_TEXT.hand}
         aria-hidden={n === 0 || undefined}
         style={{ '--n': Math.max(n, 1) } as CSSProperties}
         onKeyDown={moveFocus}
       >
-        {cards.map((card, i) => {
-          const legal = hand.legalCards.includes(card);
-          const locked = hand.phase === 'playing' && myTurn && !legal;
-          const tipped = tip?.type === 'card' && tip.card === card && legal;
-          return (
-            <span
-              key={card}
-              className={`hand__platz${tipped ? ' hand__platz--tipp' : ''}`}
-              style={{ '--d': i - (n - 1) / 2, '--i': i } as CSSProperties}
-              title={tipped ? TUTOR_TEXT.tipLabel : undefined}
-            >
-              <CardView
-                card={card}
-                state={locked ? 'locked' : undefined}
-                onPlay={legal ? () => onPlay(card) : undefined}
-              />
-            </span>
-          );
-        })}
+        {hidden
+          ? Array.from({ length: n }, (_, i) => (
+              <span
+                key={i}
+                className="hand__platz"
+                style={{ '--d': i - (n - 1) / 2, '--i': i } as CSSProperties}
+              >
+                <CardBack />
+              </span>
+            ))
+          : cards.map((card, i) => {
+              const playable = legal.has(card);
+              const locked = hand.phase === 'playing' && myTurn && !asked && !playable;
+              const mark = hand.knows ? cardMark(card, hand, view.rules) : null;
+              return (
+                <span
+                  key={card}
+                  className={`hand__platz${mark ? ` hand__platz--${mark}` : ''}`}
+                  style={{ '--d': i - (n - 1) / 2, '--i': i } as CSSProperties}
+                >
+                  <CardView
+                    card={card}
+                    state={locked ? 'locked' : undefined}
+                    onPlay={playable ? () => onPlay(card) : undefined}
+                  />
+                  {mark && <span className="hand__marke">{MARK_TEXT[mark]}</span>}
+                </span>
+              );
+            })}
       </div>
     </footer>
   );

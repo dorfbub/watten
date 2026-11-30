@@ -2,7 +2,7 @@ import type { PlayerInfo, Seat, TableView } from '@schafkopf/core';
 import type { ClientSession, HostSession } from '@schafkopf/net';
 import { type FormEvent, useState, useSyncExternalStore } from 'react';
 import { inviteLink } from '../connection';
-import { LOBBY_TEXT as T, RULES_TEXT as R, START_TEXT } from '../i18n/de';
+import { LOBBY_TEXT as T, RULES_TEXT as R, START_TEXT, teamName } from '../i18n/de';
 import { formatRoomCode } from '../roomCode';
 import { Button, PlayerSeat, Tafel } from './kit';
 import { LobbySettings } from './LobbySettings';
@@ -216,6 +216,7 @@ function LobbyTable({
                     +
                   </span>
                   <span className="lobby-seat__free-text">{T.sitHere}</span>
+                  <span className="lobby-seat__team">{teamName(seat % 2)}</span>
                 </button>
               )}
             </li>
@@ -266,6 +267,7 @@ function TakenSeat({
       <PlayerSeat
         className="lobby-seat__player"
         name={player.name}
+        info={teamName(seat % 2)}
         disconnected={!player.connected}
         marks={you ? <span className="marke marke--brass">{T.you}</span> : undefined}
       />

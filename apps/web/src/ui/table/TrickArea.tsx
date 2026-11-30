@@ -1,5 +1,5 @@
 import type { CompletedTrick, Trick } from '@schafkopf/core';
-import { TABLE_TEXT } from '../../i18n/schafkopf';
+import { TABLE_TEXT } from '../../i18n/de';
 import { CardView } from '../kit';
 import type { SeatInfo } from './layout';
 
@@ -10,6 +10,30 @@ interface Props {
   /** Der fertige Stich wandert gerade zum Gewinner. */
   sweeping: boolean;
   seats: SeatInfo;
+}
+
+/**
+ * Blindwatten: Der erste Stich bleibt offen liegen, bis der zweite fertig ist (REGELN 4.7) – als
+ * kleiner Stapel am Rand des Filzes, damit alle nachsehen können, was gefallen ist.
+ */
+export function OpenFirstTrick({ trick, seats }: { trick: CompletedTrick; seats: SeatInfo }) {
+  return (
+    <section className="erster-stich" aria-label={TABLE_TEXT.firstTrickOpen}>
+      <h3 className="erster-stich__titel" title={TABLE_TEXT.firstTrickOpenHint}>
+        {TABLE_TEXT.firstTrickOpen}
+      </h3>
+      <div className="erster-stich__karten">
+        {trick.cards.map((card, i) => {
+          const seat = (trick.leader + i) % seats.players;
+          return (
+            <span key={card} className="erster-stich__karte" title={seats.nameOf(seat)}>
+              <CardView card={card} state={seat === trick.winner ? 'won' : undefined} />
+            </span>
+          );
+        })}
+      </div>
+    </section>
+  );
 }
 
 /** Der Stich in der Tischmitte; jede Karte liegt vor dem Spieler, der sie gelegt hat. */
@@ -37,7 +61,7 @@ export function TrickArea({ trick, completed, sweeping, seats }: Props) {
       })}
       {completed && (
         <p className="stich__gewinner" aria-live="polite">
-          {TABLE_TEXT.wonBy(seats.nameOf(completed.winner), completed.points)}
+          {TABLE_TEXT.wonBy(seats.nameOf(completed.winner))}
         </p>
       )}
     </div>

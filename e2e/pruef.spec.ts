@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import {
+  PRUEF_QUERY,
   act,
   collectErrors,
   newTisch,
@@ -12,12 +13,12 @@ import {
   startSolo,
 } from './helpers';
 
-/** Abnahme W7: Die App ist am Prüftisch spielbar – allein gegen Bots und zu zweit. */
+/** Abnahme W7: Der Prüftisch (`?pruef`) ist spielbar – allein gegen Bots und zu zweit. */
 
 test('Allein gegen Bots: eine ganze Partie bis zum Ende, danach eine neue', async ({ page }) => {
   test.setTimeout(150_000);
   const errors = collectErrors(page);
-  await startSolo(page, 'Hanni', 11);
+  await startSolo(page, 'Hanni', 11, PRUEF_QUERY);
   await expect(page.getByTestId('spielstand')).toHaveText(/0 : 0 \(auf 11\)/);
 
   const won = page.getByText(/gewinnt die Partie \d+ : \d+\./);
@@ -45,8 +46,8 @@ test('Zu zweit in zwei Tabs: beide sehen den Prüftisch, spielen eine Runde, gle
 }) => {
   const table = await newTisch(context);
   const errors = [...collectErrors(table.host), ...collectErrors(table.guest)];
-  await seatedLobby(table);
-  await startGame(table);
+  await seatedLobby(table, PRUEF_QUERY);
+  await startGame(table, true);
   await playRound([table.host, table.guest]);
   await expect(
     prueftisch(table.guest).getByText('Der Gastgeber gibt die nächste Runde.'),
@@ -59,7 +60,7 @@ test('Zu zweit in zwei Tabs: beide sehen den Prüftisch, spielen eine Runde, gle
 });
 
 test('Blindwatten: wer nicht ansagt, sieht Schlag und Trumpf nicht', async ({ page }) => {
-  await startSolo(page);
+  await startSolo(page, 'Hanni', undefined, PRUEF_QUERY);
   // Spielen, bis die Ansage fertig ist; dann sieht man entweder beides (Ansager) oder „geheim“.
   const deadline = Date.now() + 30_000;
   while ((await page.getByTestId('trumpf').innerText()) === 'noch nicht angesagt') {

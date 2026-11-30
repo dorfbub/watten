@@ -1,33 +1,25 @@
-import type { BidCall, Card, PreludeMove, Seat, TableView } from '@schafkopf/core';
+import type { Card, HandView, PlayerAction, Seat, TableView } from '@schafkopf/core';
 import type { AbsentSeatInfo } from '@schafkopf/net';
 import { useCallback, useState } from 'react';
-import { TABLE_TEXT } from '../../i18n/schafkopf';
+import { TABLE_TEXT } from '../../i18n/de';
 import { CardThemeContext, cardTheme } from '../cardTheme';
-import { Button, Dialog } from '../kit';
-import { BidDialog } from './BidDialog';
+import { Button, CardView, Dialog } from '../kit';
+import { AnsageDialog, QuestionBar } from './Ansage';
 import { EveningDialog } from './EveningDialog';
-import { LastTrickDialog } from './LastTrickDialog';
-import { LastTrickPile } from './LastTrickPile';
 import { seatInfo } from './layout';
 import { OwnSeat } from './OwnSeat';
-import { PreludeDialog } from './PreludeDialog';
 import { ResultDialog } from './ResultDialog';
 import { type AbsentActions, Seats } from './Seats';
 import { RulesDialog } from './RulesDialog';
 import { TableBar } from './TableBar';
-import { TrickArea } from './TrickArea';
-import { TutorCorner } from './Tutor';
+import { OpenFirstTrick, TrickArea } from './TrickArea';
 import { useTrickDisplay } from './useTrickDisplay';
 
 export interface TableBoardProps {
   view: TableView;
-  onBid: (call: BidCall) => void;
-  onPlay: (card: Card) => void;
-  /** Zug im Vorspiel der Hochzeit (K5). */
-  onPrelude?: (move: PreludeMove) => void;
-  /** Kontra bzw. Re sagen (K4). */
-  onDouble?: () => void;
-  /** Nur der Gastgeber gibt das nächste Spiel. */
+  /** Jede Aktion aus `legalActions` (Ansage, Antwort, Bieten, Karte). */
+  onAct: (action: PlayerAction) => void;
+  /** Nur der Gastgeber gibt die nächste Runde. */
   onNext: (() => void) | null;
   onLeave: () => void;
   /** Getrennte Mitspieler (N3). */
@@ -38,15 +30,34 @@ export interface TableBoardProps {
 }
 
 /**
+ * Abhebekarte bzw. oberste Karte des Stapels: nur wer sie sehen darf (Abheber; Geber mit
+ * `dealerSeesStock`), nur während der Ansage. Sie dreht sich beim Erscheinen um.
+ */
+function StockPeek({ hand }: { hand: HandView }) {
+  if (hand.phase !== 'ansage') return null;
+  const shown: [string, Card][] = [];
+  if (hand.cutCard) shown.push([TABLE_TEXT.cutCard, hand.cutCard]);
+  if (hand.stockTop) shown.push([TABLE_TEXT.stockTop, hand.stockTop]);
+  if (shown.length === 0) return null;
+  return (
+    <aside className="abheben" aria-label={TABLE_TEXT.cutCard} title={TABLE_TEXT.cutCardHint}>
+      {shown.map(([label, card]) => (
+        <figure key={label} className="abheben__karte">
+          <CardView card={card} />
+          <figcaption>{label}</figcaption>
+        </figure>
+      ))}
+    </aside>
+  );
+}
+
+/**
  * Der Spieltisch: Leiste, Filz mit den Plätzen der anderen und dem Stich, darunter der eigene
- * Platz mit der Hand. Arbeitet nur auf der `TableView`; Aktionen gehen über die Rückrufe.
+ * Platz mit der Hand. Arbeitet nur auf der `TableView`; Aktionen gehen über `onAct`.
  */
 export function TableBoard({
   view,
-  onBid,
-  onPlay,
-  onPrelude = () => {},
-  onDouble = () => {},
+  onAct,
   onNext,
   onLeave,
   absent = [],
@@ -56,12 +67,10 @@ export function TableBoard({
   const hand = view.hand!;
   const seats = seatInfo(view);
   const shown = useTrickDisplay(hand, view.handNo);
-  const [lastOpen, setLastOpen] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [evening, setEvening] = useState<'show' | 'leave' | null>(null);
   const closeEvening = useCallback(() => setEvening(null), []);
   const closeRules = useCallback(() => setRulesOpen(false), []);
-  const closeLast = useCallback(() => setLastOpen(false), []);
   const [removing, setRemoving] = useState<Seat | null>(null);
   const hostActions: AbsentActions | null =
     onStandInNow && onReplaceWithBot
@@ -71,16 +80,14 @@ export function TableBoard({
   const removingSeat =
     removing !== null && absent.some((a) => a.seat === removing) ? removing : null;
 
-  const myTurn = view.you !== null && hand.turn === view.you && hand.phase !== 'finished';
-  const canSeeLast = hand.lastTrick !== null && shown.completed === null;
-  const toggleLast = canSeeLast ? () => setLastOpen((open) => !open) : null;
-  const showResult =
-    hand.phase === 'finished' && shown.completed === null && !lastOpen && evening === null;
+  const ansageMine = hand.legalActions.some((a) => a.type === 'schlag' || a.type === 'trumpf');
+  const showResult = hand.phase === 'finished' && shown.completed === null && evening === null;
+  // Der offene erste Stich liegt erst am Rand, wenn er aus der Mitte geräumt ist.
+  const firstTrick = shown.completed === null ? hand.openFirstTrick : null;
 
   const play = (card: Card) => {
     shown.release();
-    setLastOpen(false);
-    onPlay(card);
+    onAct({ type: 'play', card });
   };
 
   const theme = cardTheme(view.rules.cardSet);
@@ -94,7 +101,7 @@ export function TableBoard({
           rulesOpen={rulesOpen}
           onRules={() => setRulesOpen((open) => !open)}
           onEvening={() => setEvening((open) => (open === 'show' ? null : 'show'))}
-          // Mit gespielten Spielen erst die Abrechnung zeigen.
+          // Mit gespielten Runden erst die Strichliste zeigen.
           onLeave={() => (view.history.length > 0 ? setEvening('leave') : onLeave())}
         />
         <div className="tisch__raum">
@@ -106,48 +113,27 @@ export function TableBoard({
             sweeping={shown.sweeping}
             seats={seats}
           />
-          {/* Bleibt auch liegen, während der fertige Stich noch in der Mitte liegt – sonst ginge
-            der Fokus verloren, wenn man gerade auf dem Stapel steht. */}
-          {hand.lastTrick && (
-            <LastTrickPile
-              trick={hand.lastTrick}
-              seats={seats}
-              open={lastOpen}
-              onToggle={() => setLastOpen((open) => !open)}
-            />
-          )}
-          {/* Trainer (nur allein gegen Bots): liegt über dem Filz und verschiebt nichts. */}
-          <TutorCorner hand={hand} seats={seats} settled={shown.completed === null} />
-          {hand.phase === 'bidding' && myTurn && (
-            <BidDialog
-              key={`${view.handNo}-${hand.bids.length}`}
+          {firstTrick && <OpenFirstTrick trick={firstTrick} seats={seats} />}
+          <StockPeek hand={hand} />
+          {hand.phase === 'ansage' && ansageMine && !hand.question && (
+            <AnsageDialog
+              key={`${view.handNo}-${hand.ansage.step}-${hand.ansage.swapped}`}
               view={view}
               hand={hand}
               seats={seats}
-              onBid={onBid}
+              onAct={onAct}
             />
           )}
-          {hand.phase === 'prelude' && myTurn && (
-            <PreludeDialog
-              key={`${view.handNo}-${hand.prelude?.step}`}
+          {hand.question && hand.phase !== 'finished' && (
+            <QuestionBar
+              key={`${view.handNo}-${hand.bidding.history.length}-${hand.question.kind}`}
               view={view}
               hand={hand}
               seats={seats}
-              onMove={onPrelude}
+              onAct={onAct}
             />
           )}
-          {showResult && (
-            <ResultDialog
-              view={view}
-              hand={hand}
-              seats={seats}
-              onNext={onNext}
-              onLastTrick={toggleLast}
-            />
-          )}
-          {lastOpen && hand.lastTrick && (
-            <LastTrickDialog trick={hand.lastTrick} seats={seats} onClose={closeLast} />
-          )}
+          {showResult && <ResultDialog view={view} hand={hand} seats={seats} onNext={onNext} />}
           {evening !== null && (
             <EveningDialog
               view={view}
@@ -180,7 +166,13 @@ export function TableBoard({
             />
           )}
         </div>
-        <OwnSeat view={view} hand={hand} seats={seats} onPlay={play} onDouble={onDouble} />
+        <OwnSeat
+          view={view}
+          hand={hand}
+          seats={seats}
+          onPlay={play}
+          onBieten={() => onAct({ type: 'bieten' })}
+        />
       </main>
     </CardThemeContext>
   );

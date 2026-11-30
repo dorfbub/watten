@@ -657,6 +657,12 @@
   font-weight: var(--weight-semibold);
 }
 
+/* Watten: zwei Teams, Partner sitzen gegenüber. */
+.lobby-seat__team {
+  font-size: var(--text-xs);
+  color: var(--color-on-felt-muted);
+}
+
 .lobby-seat__free:hover {
   color: var(--color-on-felt);
 }

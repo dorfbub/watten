@@ -1,8 +1,7 @@
-import { type TableView, ledgerOf, settleUp } from '@schafkopf/core';
+import type { HandSummary, TableView } from '@schafkopf/core';
 import { useEffect, useRef } from 'react';
-import { TABLE_TEXT as T, money, plainMoney } from '../../i18n/schafkopf';
+import { TABLE_TEXT as T } from '../../i18n/de';
 import { Button, Dialog } from '../kit';
-import { describeHand } from './describeHand';
 import type { SeatInfo } from './layout';
 
 interface Props {
@@ -14,18 +13,59 @@ interface Props {
   onLeave: () => void;
 }
 
-function Amount({ cents }: { cents: number }) {
-  return <span className={cents < 0 ? 'text-negative' : undefined}>{money(cents)}</span>;
+export interface StrichRow {
+  summary: HandSummary;
+  /** Stand der Partie nach der Runde. */
+  score: [number, number];
 }
 
 /**
- * Der Abend (U4): Tabelle aller Spiele mit Betrag je Spieler und laufendem Stand, darunter die
- * Endabrechnung „wer zahlt wem“. Alles aus `view.history` – Rechnung im Kern (`ledgerOf`, `settleUp`).
+ * Die Runden der laufenden Partie mit dem Stand danach. Der Verlauf kennt keine Partien; sie
+ * ergeben sich aus dem Spielziel: Wer es erreicht, gewinnt, danach beginnt es bei 0 : 0.
+ */
+export function currentMatchRows(history: readonly HandSummary[], target: number): StrichRow[] {
+  let rows: StrichRow[] = [];
+  let score: [number, number] = [0, 0];
+  for (const summary of history) {
+    if (score[0] >= target || score[1] >= target) {
+      rows = [];
+      score = [0, 0];
+    }
+    score = [score[0], score[1]];
+    score[summary.result.winner] += summary.result.points;
+    rows.push({ summary, score });
+  }
+  // Ist die letzte Partie entschieden, zeigt die Liste sie noch, bis die nächste Runde läuft.
+  return rows;
+}
+
+function how(summary: HandSummary): string {
+  const r = summary.result;
+  if (r.reason === 'gegangen') return T.howGegangen(r.value);
+  if (r.reason === 'vierAbgelehnt') return T.howVier;
+  return T.howStiche(r.value);
+}
+
+/** Striche: je Punkt ein Strich, in Fünferbündeln wie auf dem Bierdeckel. */
+function Striche({ n }: { n: number }) {
+  return (
+    <span className="striche" aria-hidden="true">
+      {Array.from({ length: Math.floor(n / 5) }, (_, i) => (
+        <span key={i} className="striche__fuenf">
+          ||||
+        </span>
+      ))}
+      {'|'.repeat(n % 5)}
+    </span>
+  );
+}
+
+/**
+ * Strichliste: die Runden der laufenden Partie mit Punkten je Team und Stand, darunter die
+ * fertigen Partien des Abends. Alles aus der öffentlichen `TableView`.
  */
 export function EveningDialog({ view, seats, leaving, onClose, onLeave }: Props) {
-  const players = view.seats.length;
-  const rows = ledgerOf(view.history, players);
-  const settlement = settleUp(view.balances, view.pot);
+  const rows = currentMatchRows(view.history, view.rules.targetScore);
   const backRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -41,12 +81,19 @@ export function EveningDialog({ view, seats, leaving, onClose, onLeave }: Props)
     };
   }, [onClose]);
 
-  const evenly = view.pot > 0 && view.pot % players === 0;
+  const mine = view.you === null ? null : view.you % 2;
+  const teamHead = (t: 0 | 1) => (
+    <th scope="col" className={mine === t ? 'ist-du' : undefined}>
+      {T.team(t)}
+      <span className="abend__wer">
+        {seats.nameOf(t)}, {seats.nameOf(t + 2)}
+      </span>
+    </th>
+  );
   return (
     <Dialog
-      className="abend"
-      title={leaving ? T.leaveTitle : T.eveningTitle}
-      hint={rows.length > 0 ? T.eveningHint : undefined}
+      className="abend strichliste"
+      title={leaving ? T.leaveTitle : `${T.eveningTitle} · ${T.matchNo(view.match.no)}`}
       actions={
         leaving ? (
           <>
@@ -72,50 +119,38 @@ export function EveningDialog({ view, seats, leaving, onClose, onLeave }: Props)
                 <th scope="col" className="abend__nr">
                   {T.colNo}
                 </th>
-                <th scope="col">{T.colGame}</th>
-                {view.seats.map((_, seat) => (
-                  <th key={seat} scope="col" className={seat === view.you ? 'ist-du' : undefined}>
-                    {seats.nameOf(seat)}
-                  </th>
-                ))}
+                <th scope="col">{T.colHow}</th>
+                {teamHead(0)}
+                {teamHead(1)}
               </tr>
             </thead>
             <tbody>
-              {rows.map((row) => {
-                const d = describeHand(row.summary, seats.nameOf);
-                return (
-                  <tr key={row.summary.handNo}>
-                    <th scope="row" className="abend__nr">
-                      {row.summary.handNo}
-                    </th>
-                    <td className="abend__spiel">
-                      {d.what}
-                      {d.outcome && (
-                        <span className={`abend__ausgang abend__ausgang--${d.outcome}`}>
-                          {d.outcome === 'won' ? T.gameWon : T.gameLost}
-                        </span>
-                      )}
+              {rows.map(({ summary, score }) => (
+                <tr key={summary.handNo}>
+                  <th scope="row" className="abend__nr">
+                    {summary.handNo}
+                  </th>
+                  <td className="abend__spiel">{how(summary)}</td>
+                  {([0, 1] as const).map((t) => (
+                    <td key={t} className={mine === t ? 'ist-du' : undefined}>
+                      {summary.result.winner === t ? `+${summary.result.points}` : ''}
+                      <span className="abend__stand">{score[t]}</span>
                     </td>
-                    {row.payments.map((cents, seat) => (
-                      <td key={seat} className={seat === view.you ? 'ist-du' : undefined}>
-                        <Amount cents={cents} />
-                        <span className="abend__stand">
-                          <Amount cents={row.balances[seat]!} />
-                        </span>
-                      </td>
-                    ))}
-                  </tr>
-                );
-              })}
+                  ))}
+                </tr>
+              ))}
             </tbody>
             <tfoot>
               <tr>
                 <th scope="row" colSpan={2}>
-                  {T.standRow}
+                  {T.scoreShort(view.match.score[0], view.match.score[1])}
                 </th>
-                {view.balances.map((cents, seat) => (
-                  <td key={seat} className={seat === view.you ? 'ist-du' : undefined}>
-                    <Amount cents={cents} />
+                {([0, 1] as const).map((t) => (
+                  <td key={t} className={mine === t ? 'ist-du' : undefined}>
+                    <Striche n={view.match.score[t]} />
+                    {view.match.gestrichen[t] && view.match.winner === null && (
+                      <span className="marke marke--brass">{T.gestrichen}</span>
+                    )}
                   </td>
                 ))}
               </tr>
@@ -124,33 +159,20 @@ export function EveningDialog({ view, seats, leaving, onClose, onLeave }: Props)
         </div>
       )}
 
-      <section className="abrechnung" aria-labelledby="abrechnung-titel">
-        <h3 id="abrechnung-titel" className="abrechnung__titel">
-          {T.settleTitle}
-        </h3>
-        {view.pot > 0 && (
-          <p className="abrechnung__pott">
-            {evenly
-              ? T.settleRefund(plainMoney(view.pot), plainMoney(view.pot / players))
-              : T.settleRefundCents(plainMoney(view.pot))}
-          </p>
-        )}
-        {settlement.transfers.length === 0 ? (
-          <p className="abrechnung__leer">{T.settleEven}</p>
-        ) : (
+      {view.matches.length > 0 && (
+        <section className="abrechnung" aria-labelledby="partien-titel">
+          <h3 id="partien-titel" className="abrechnung__titel">
+            {T.matchesTitle}
+          </h3>
           <ul className="abrechnung__liste">
-            {settlement.transfers.map((t) => (
-              <li
-                key={`${t.from}-${t.to}`}
-                className={t.from === view.you || t.to === view.you ? 'ist-du' : undefined}
-              >
-                <span>{T.settlePays(seats.nameOf(t.from), seats.nameOf(t.to))}</span>
-                <span className="num">{plainMoney(t.amount)}</span>
+            {view.matches.map((m) => (
+              <li key={m.no} className={mine === m.winner ? 'ist-du' : undefined}>
+                <span>{T.matchLine(m.no, m.score[0], m.score[1], T.team(m.winner), m.hands)}</span>
               </li>
             ))}
           </ul>
-        )}
-      </section>
+        </section>
+      )}
     </Dialog>
   );
 }

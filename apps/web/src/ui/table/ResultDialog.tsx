@@ -1,157 +1,83 @@
-import type { HandView, TableView } from '@schafkopf/core';
-import { TABLE_TEXT, contractLabel, money } from '../../i18n/schafkopf';
+import { type HandView, type TableView, teamOf } from '@schafkopf/core';
+import { SUIT_NAME, TABLE_TEXT, schlagName } from '../../i18n/de';
 import { Button, Dialog } from '../kit';
-import { Breakdown } from './Breakdown';
 import { GameHistory } from './GameHistory';
-import { DoublingTag } from './Seats';
 import type { SeatInfo } from './layout';
-import { PotNote } from './PotNote';
-import { RamschResult } from './RamschResult';
 
 interface Props {
   view: TableView;
   hand: HandView;
   seats: SeatInfo;
   onNext: (() => void) | null;
-  onLastTrick: (() => void) | null;
-}
-
-/** Betrag mit Minusfarbe, falls negativ. */
-export function Money({ cents }: { cents: number }) {
-  return <span className={cents < 0 ? 'text-negative' : undefined}>{money(cents)}</span>;
 }
 
 /**
- * Ergebnis eines Spiels: wer gewonnen hat, Augen, Zuschläge, die Aufschlüsselung des Spielwerts
- * (`Breakdown`), die Beträge und aufklappbar der Spielverlauf.
+ * Ergebnis einer Runde: wer wie viele Punkte bekommt und warum, Schlag und Trumpf (jetzt für alle
+ * aufgedeckt), der Spielstand – und, wenn die Partie damit entschieden ist, der Sieger.
  */
-export function ResultDialog({ view, hand, seats, onNext, onLastTrick }: Props) {
+export function ResultDialog({ view, hand, seats, onNext }: Props) {
   const result = hand.result!;
-  const actions = (
-    <>
-      {onLastTrick && (
-        <Button variant="secondary" onClick={onLastTrick}>
-          {TABLE_TEXT.lastTrick}
-        </Button>
-      )}
-      {onNext ? (
-        <Button onClick={onNext}>{TABLE_TEXT.nextHand}</Button>
-      ) : (
-        <p className="ergebnis__warten">{TABLE_TEXT.hostDeals}</p>
-      )}
-    </>
-  );
-
-  const table = (
-    <table className="ergebnis__tabelle">
-      <thead>
-        <tr>
-          <th scope="col">{TABLE_TEXT.colPlayer}</th>
-          <th scope="col">{TABLE_TEXT.colHand}</th>
-          <th scope="col">{TABLE_TEXT.colBalance}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {view.seats.map((_, seat) => (
-          <tr key={seat} className={seat === view.you ? 'ist-du' : undefined}>
-            <th scope="row">
-              {seats.nameOf(seat)}
-              {seat === view.you && <span className="ergebnis__du"> ({TABLE_TEXT.you})</span>}
-            </th>
-            <td>
-              <Money cents={result.payments[seat]!} />
-            </td>
-            <td>
-              <Money cents={view.balances[seat]!} />
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-
-  if (result.kind === 'passed' || !result.outcome) {
-    // Zusammengeworfen trotz Muss: der Eichel-Ober hält alle drei Säue.
-    const muss = view.rules.allPassed === 'muss';
-    return (
-      <Dialog
-        className="ergebnis"
-        title={
-          result.potDelta > 0
-            ? TABLE_TEXT.stockTitle
-            : muss
-              ? TABLE_TEXT.mussFallbackTitle
-              : TABLE_TEXT.passedTitle
-        }
-        actions={actions}
-      >
-        {muss && <p className="ergebnis__spiel">{TABLE_TEXT.mussFallbackHint}</p>}
-        <PotNote view={view} result={result} />
-        {table}
-      </Dialog>
-    );
-  }
-
-  const details = result.outcome.details;
-  if (details.type === 'ramsch') {
-    return (
-      <RamschResult
-        view={view}
-        hand={hand}
-        result={result}
-        details={details}
-        seats={seats}
-        actions={actions}
-      />
-    );
-  }
-  const names = details.party.map(seats.nameOf).join(TABLE_TEXT.and);
-  const extras = [
-    TABLE_TEXT.extras.tricks(details.partyTricks),
-    details.schwarz ? TABLE_TEXT.extras.schwarz : details.schneider && TABLE_TEXT.extras.schneider,
-    details.sie && TABLE_TEXT.extras.sie,
-    details.laufende > 0 && TABLE_TEXT.extras.laufende(details.laufende),
-  ].filter(Boolean);
-  const share = Math.round((details.partyPoints / 120) * 100);
-  // Kontra/Re (K4): wer es gesagt hat und der Faktor auf den Spielwert.
-  const doubling = hand.doubling;
-  const said = [
-    doubling.kontra !== null &&
-      TABLE_TEXT.doublingSaid(seats.nameOf(doubling.kontra), TABLE_TEXT.kontra),
-    doubling.re !== null && TABLE_TEXT.doublingSaid(seats.nameOf(doubling.re), TABLE_TEXT.re),
-  ].filter((x): x is string => Boolean(x));
-  const factor = result.factors.reduce((f, x) => f * x.factor, 1);
+  const mine = view.you !== null && teamOf(view.you) === result.winner;
+  const team = TABLE_TEXT.team(result.winner);
+  const reason =
+    result.reason === 'stiche'
+      ? TABLE_TEXT.resultReason.stiche(result.tricks[result.winner])
+      : TABLE_TEXT.resultReason[result.reason]();
+  const matchOver = view.match.winner !== null;
+  const [a, b] = view.match.score;
+  const schneider = matchOver && view.match.score[1 - view.match.winner!] === 0;
 
   return (
     <Dialog
-      className={`ergebnis${details.won ? ' ergebnis--gewonnen' : ''}`}
-      title={TABLE_TEXT.resultTitle(names, details.party.length > 1, details.won)}
-      actions={actions}
+      className={`ergebnis${mine ? ' ergebnis--gewonnen' : ''}`}
+      title={TABLE_TEXT.resultTitle(team, result.points, mine)}
+      hint={reason}
+      actions={
+        onNext ? (
+          <Button onClick={onNext}>{matchOver ? TABLE_TEXT.nextMatch : TABLE_TEXT.nextHand}</Button>
+        ) : (
+          <p className="ergebnis__warten">{TABLE_TEXT.hostDeals}</p>
+        )
+      }
     >
-      <p className="ergebnis__spiel">{contractLabel(details.contract)}</p>
-      <div className="augen">
-        <span className="augen__zahl">{details.partyPoints}</span>
-        <span className="augen__wort">{TABLE_TEXT.points}</span>
-        <span className="augen__zusatz">{extras.join(' · ')}</span>
-      </div>
-      <div
-        className="augen__balken"
-        role="meter"
-        aria-valuemin={0}
-        aria-valuemax={120}
-        aria-valuenow={details.partyPoints}
-        aria-label={TABLE_TEXT.pointsOf(details.partyPoints)}
-      >
-        <span style={{ width: `${share}%` }} />
-      </div>
-      {said.length > 0 && (
-        <p className="ergebnis__kontra">
-          <DoublingTag re={doubling.re !== null} /> {TABLE_TEXT.factorLine(said, factor)}
+      <p className="ergebnis__spiel">
+        {TABLE_TEXT.revealed(schlagName(result.schlag), SUIT_NAME[result.trumpf])}
+      </p>
+      <table className="ergebnis__tabelle">
+        <thead>
+          <tr>
+            <th scope="col">{TABLE_TEXT.colTeam}</th>
+            <th scope="col">{TABLE_TEXT.colTricks}</th>
+            <th scope="col">{TABLE_TEXT.colScore}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {([0, 1] as const).map((t) => (
+            <tr
+              key={t}
+              className={view.you !== null && teamOf(view.you) === t ? 'ist-du' : undefined}
+            >
+              <th scope="row">
+                {TABLE_TEXT.team(t)}
+                <span className="ergebnis__du">
+                  {' '}
+                  ({seats.nameOf(t)}, {seats.nameOf(t + 2)})
+                </span>
+              </th>
+              <td>{TABLE_TEXT.tricks(result.tricks[t])}</td>
+              <td>
+                <strong>{view.match.score[t]}</strong>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {matchOver && (
+        <p className="ergebnis__partie" role="status">
+          <strong>{TABLE_TEXT.matchWon(TABLE_TEXT.team(view.match.winner!), a, b)}</strong>
+          {schneider && <> {TABLE_TEXT.matchWonSchneider}</>}
         </p>
       )}
-      <Breakdown result={result} laufende={details.laufende} />
-      <PotNote view={view} result={result} />
-      {table}
       {hand.tricks && hand.tricks.length > 0 && <GameHistory tricks={hand.tricks} seats={seats} />}
     </Dialog>
   );

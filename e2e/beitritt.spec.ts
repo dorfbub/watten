@@ -1,5 +1,5 @@
 import { type Page, expect, test } from '@playwright/test';
-import { collectErrors, hostOpens, newTisch, prueftisch } from './helpers';
+import { collectErrors, hostOpens, newTisch, tisch } from './helpers';
 
 /** Neue Mitspieler bestätigen (N6): Der Gastgeber lässt Unbekannte erst nach einem Klick herein. */
 
@@ -72,7 +72,7 @@ test('In der laufenden Partie erscheint die Anfrage, ohne dass der Tisch springt
 
   await requests.getByRole('button', { name: 'Sepp an den Tisch lassen' }).click();
   // Sepp schaut zu: Er sieht den Tisch, aber keine eigenen Karten.
-  await expect(prueftisch(table.guest)).toBeVisible();
+  await expect(tisch(table.guest)).toBeVisible();
   await expect(table.guest.getByRole('group', { name: 'Deine Karten' })).toHaveCount(0);
   expect(await hand.boundingBox()).toEqual(before);
 });

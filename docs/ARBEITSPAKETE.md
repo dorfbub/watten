@@ -256,6 +256,24 @@ Alles in `packages/core/src/watten/`, erreichbar über `@schafkopf/core/watten`,
 - **Abnahme:** in zwei Tabs eine Partie bis zum Ende spielbar; Handy hoch und quer; `e2e`
   angepasst.
 
+- **Stand (30.11.2026, erledigt auf Branch `w8-watten-tisch`):** Der Schafkopf-Tisch
+  (`ui/table/`) ist übernommen und wieder im Prüfumfang: Sitzordnung (Partner gegenüber), Hand,
+  Stichmitte mit Wegräumen, Kopfzeile, Hinweise für getrennte Spieler, Ergebnis-Dialog mit
+  Verlauf, Regeln. Ersetzt statt daneben gestellt: Ansage-Dialog (Schlag mit Weli, Trumpf,
+  Schönere, Schlagtausch), Frage-Leiste (alle sehen die Frage, nur die Gefragten haben Knöpfe),
+  Bieten-Knopf jederzeit (Platz bleibt reserviert, damit der Tisch nicht springt), Spielstand
+  mit „gestrichen“ in der Kopfzeile, Strichliste mit den Runden der Partie und den Partien des
+  Abends, offener erster Stich am Rand, Abhebekarte für den Abheber (dreht sich um), verdeckte
+  Hand bis zur Ansage (dreht sich danach um), Markierung Guate/Rechter/Schlag nur für Wissende,
+  Sortierung der Hand aus der eigenen Sicht (blind nur nach Farbe). Gelöscht: Ansage-, Hochzeits-
+  und Letzter-Stich-Dialog, Spielschild, Ramsch, Aufschlüsselung, Pott (F8). Lobby: Plätze mit
+  Team, Spielart Südtirol zur Ansicht, Spielziel. Lange Namen bleiben in ihrem Platz
+  (`components.css`). Prüftisch weiter mit `?pruef`. Abgeklemmt bleibt nur der Trainer (W16).
+  e2e: `tisch.spec.ts` (Partie in zwei Tabs bis zum Ende, Bieten mit Frage an die Gastgeberin,
+  Blindwatten, Neuladen, Vertretung, Lobby mit Teams), `layout.spec.ts` (Tischfläche und
+  Kopfzeile bleiben gleich; Handy hoch, quer, Desktop). Im Browser geprüft: Desktop, 390×844,
+  844×390.
+
 ### W6 · Optionen Südtirol am Tisch
 
 - **Umfang:** die Südtiroler Optionen aus REGELN 6 im `RuleSet`, vom Host geprüft, in Lobby und
