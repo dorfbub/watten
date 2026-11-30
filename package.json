@@ -1,5 +1,5 @@
 {
-  "name": "schafkopf",
+  "name": "watten",
   "private": true,
   "version": "0.1.0",
   "license": "MIT",
@@ -18,8 +18,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "e2e": "playwright test",
-    "check": "npm run typecheck && npm run lint && npm run test",
-    "faustregeln:pdf": "python3 -I docs/faustregeln/build.py && node docs/faustregeln/print.mjs"
+    "check": "npm run typecheck && npm run lint && npm run test"
   },
   "engines": {
     "node": ">=22"

@@ -52,7 +52,7 @@ test('Abweisen: der Gast erfährt es und kommt nicht an den Tisch', async ({ con
   await expect(table.guest.getByRole('heading', { name: 'Nicht zugelassen' })).toBeVisible();
   await expect(table.host.getByRole('group', { name: /^Sepp/ })).toHaveCount(0);
   await table.guest.getByRole('button', { name: 'Zurück zum Start' }).click();
-  await expect(table.guest.getByRole('heading', { name: 'Schafkopf', level: 1 })).toBeVisible();
+  await expect(table.guest.getByRole('heading', { name: 'Watten', level: 1 })).toBeVisible();
 });
 
 test('Im laufenden Spiel erscheint die Anfrage, ohne dass der Tisch springt', async ({

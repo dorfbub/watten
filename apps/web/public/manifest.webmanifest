@@ -1,7 +1,7 @@
 {
-  "name": "Schafkopf",
-  "short_name": "Schafkopf",
-  "description": "Online-Schafkopf mit Freunden, ohne Server und ohne Anmeldung.",
+  "name": "Watten",
+  "short_name": "Watten",
+  "description": "Online-Watten mit Freunden, ohne Server und ohne Anmeldung.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
