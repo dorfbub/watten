@@ -9,9 +9,24 @@ englisch, Fachbegriffe bleiben deutsch (`schlag`, `trumpf`, `weli`, `bieten`).
 sind noch Schafkopf (mit Begriffen wie `sauspiel`, `wenz`, `laufende`), die App heißt schon Watten.
 Umgebaut wird nach `docs/ARBEITSPAKETE.md`, Südtiroler Watten zuerst.
 
+## Zwei Kerne bis W7
+
+| Kern      | Ort                         | Einstieg                 | Tests                        |
+| --------- | --------------------------- | ------------------------ | ---------------------------- |
+| Schafkopf | `packages/core/src/*.ts`    | `@schafkopf/core`        | `packages/core/test/*.ts`    |
+| Watten    | `packages/core/src/watten/` | `@schafkopf/core/watten` | `packages/core/test/watten/` |
+
+- Neuer Watten-Code kommt nur nach `watten/`. Gleiche Namen (`Card`, `RuleSet`, `HandState`,
+  `dealHand` …) gibt es in beiden Kernen: Auf den Importpfad achten.
+- `watten/` importiert aus dem Schafkopf-Kern nichts außer `../rng`.
+- App, Netz, Bots und Tutor nutzen weiter den Schafkopf-Kern und bleiben bis W7 unverändert. W7
+  stellt `packages/core/src/index.ts` um und löscht die Schafkopf-Dateien
+  ([entwurf-kern.md](docs/entwurf-kern.md), Abschnitt 2).
+
 ## Zuerst lesen
 
 - `docs/ARBEITSPAKETE.md` – die Pakete mit Abnahmekriterien und der Grundsatz „nah am Schafkopf“
+- `docs/entwurf-kern.md` – abgenommener Entwurf des Watten-Kerns und seiner Schnittstellen
 - `docs/REGELN.md` – verbindliche Spielregeln, Referenz für Tests (Watten ab Paket W1; die Regeln
   zum noch vorhandenen Schafkopf-Code: `git show upstream/main:docs/REGELN.md`)
 - `docs/watten-recherche.md` – Regel-Recherche mit Quellen, Grundlage für W1, nicht verbindlich
