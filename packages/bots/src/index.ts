@@ -7,3 +7,5 @@ export * from './randomBot';
 export * from './normalBot';
 export * from './strongBot';
 export * from './strength';
+export * from './evaluate';
+export { type Sim, playCard } from './playout';

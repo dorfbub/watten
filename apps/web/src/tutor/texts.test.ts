@@ -1,8 +1,8 @@
 import { QUESTION_IDS, RULE_IDS } from '@schafkopf/tutor';
 import { describe, expect, it } from 'vitest';
-import { TUTOR_TEXT, type TutorTextContext } from '../i18n/schafkopf';
+import { TUTOR_TEXT, type TutorTextContext } from '../i18n/de';
 
-const ctx: TutorTextContext = { name: (seat) => `Sitz${seat}`, opponent: 2 };
+const ctx: TutorTextContext = { name: (seat) => `Sitz${seat}` };
 const FALLBACK = TUTOR_TEXT.hint('denkanstoss.gibt.es.nicht', {}, ctx);
 
 describe('Texte des Trainers (de.ts)', () => {
@@ -12,43 +12,44 @@ describe('Texte des Trainers (de.ts)', () => {
     expect(TUTOR_TEXT.hint(`denkanstoss.${id}`, {}, ctx)).not.toBe(FALLBACK);
   });
 
-  it.each(['ausnahme', 'ansage', 'kontra', 'karte.anspielen', 'karte.zugeben'])(
+  it.each(['ausnahme', 'schlag', 'trumpf', 'card', 'respond', 'bieten'])(
     'hat den allgemeinen Denkanstoß %s',
     (key) => expect(TUTOR_TEXT.hint(`denkanstoss.${key}`, {}, ctx)).not.toBe(FALLBACK),
   );
 
   it.each(QUESTION_IDS)('hat einen Text für die Auswahlfrage %s', (id) => {
-    expect(TUTOR_TEXT.question(id, {}, ctx)).not.toBe(id);
+    expect(TUTOR_TEXT.question(id, { wert: 3 }, ctx)).not.toBe(id);
   });
 
-  it('setzt Namen statt Sitznummern ein und nennt keine Cent im Denkanstoß', () => {
-    expect(TUTOR_TEXT.hint('denkanstoss.karte.schmieren', { partner: 3 }, ctx)).toBe(
-      'Sitz3 hält den Stich. Kann ihn noch jemand holen?',
-    );
-    for (const id of RULE_IDS)
-      expect(TUTOR_TEXT.hint(`denkanstoss.${id}`, {}, ctx)).not.toMatch(/Cent|€/);
+  it('nennt im Denkanstoß weder Karte noch Punkte', () => {
+    for (const id of RULE_IDS) {
+      expect(TUTOR_TEXT.hint(`denkanstoss.${id}`, { wert: 3 }, ctx)).not.toMatch(/Punkt|%/);
+    }
   });
 
-  it('spricht Karten mit Artikel an', () => {
-    expect(TUTOR_TEXT.recommend({ type: 'card', card: 'GA' }, false)).toBe(
-      'Ich würde die Gras-Sau spielen.',
+  it('spricht Karten mit Artikel an und nennt Schlag und Trumpf', () => {
+    expect(TUTOR_TEXT.recommend({ type: 'card', card: 'GA' })).toBe(
+      'Ich würde das Gras-Ass spielen.',
     );
-    expect(TUTOR_TEXT.recommend({ type: 'card', card: 'HO' }, false)).toBe(
+    expect(TUTOR_TEXT.recommend({ type: 'card', card: 'HO' })).toBe(
       'Ich würde den Herz-Ober spielen.',
     );
-    expect(TUTOR_TEXT.reviewBetter({ type: 'card', card: 'E10' }, false)).toBe(
-      'Besser wäre der Eichel-Zehner gewesen.',
+    expect(TUTOR_TEXT.recommend({ type: 'card', card: 'S6' })).toBe('Ich würde die Weli spielen.');
+    expect(TUTOR_TEXT.recommend({ type: 'schlag', rank: '6' })).toBe(
+      'Ich würde Weli als Schlag ansagen.',
+    );
+    expect(TUTOR_TEXT.recommend({ type: 'trumpf', suit: 'herz' })).toBe(
+      'Ich würde Herz als Trumpf ansagen.',
+    );
+    expect(TUTOR_TEXT.recommend({ type: 'respond', accept: false })).toBe('Ich würde gehen.');
+    expect(TUTOR_TEXT.reviewBetter({ type: 'card', card: 'E10' })).toBe(
+      'Besser: den Eichel-Zehner spielen.',
     );
   });
 
-  it('formuliert den Rückblick mit Artikel', () => {
-    expect(
-      TUTOR_TEXT.historyMark(
-        { type: 'card', card: 'G10' },
-        { type: 'card', card: 'G8' },
-        19,
-        false,
-      ),
-    ).toBe('Der Gras-Achter wäre besser gewesen als der Gras-Zehner (etwa 19 Cent).');
+  it('nennt den Verlust in Gewinnchance und Punkten', () => {
+    expect(TUTOR_TEXT.reviewMistake({ type: 'respond', accept: false }, 0.2, 0.8)).toBe(
+      'Gehen hat dich etwas gekostet: etwa 20 % Gewinnchance, im Schnitt 0,8 Punkte.',
+    );
   });
 });

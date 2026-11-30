@@ -1,11 +1,10 @@
 /**
- * Abgeklemmt seit W7, Umbau in W16: Der Tutor hängt am Schafkopf-Kern und an den Schafkopf-Bots,
- * die es hier nicht mehr gibt (sie liegen im Upstream). Nicht in Typprüfung, Lint und Tests.
+ * Der Trainer für Südtiroler Watten (W16): rechnet mit der Suche von „Stark“, begründet mit den
+ * Faustregeln aus docs/STRATEGIEN-WATTEN.md und fragt erst, bevor er sagt. Die Schafkopf-Fassung
+ * liegt im Upstream (`dorfbub/schafkopf`).
  */
 
 export * from './types';
 export * from './rules';
 export * from './advise';
 export * from './questions';
-export { buildLage, type Lage, type Side } from './lage';
-export * from './werte';

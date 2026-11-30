@@ -9,6 +9,7 @@ import {
   type RankContext,
   type RuleSet,
   SEATS,
+  type Schlag,
   SUITS,
   type Seat,
   type SeedInput,
@@ -127,9 +128,14 @@ function chooseSchlag(view: HandView, actions: PlayerAction[]): PlayerAction {
 }
 
 function chooseTrumpf(view: HandView, rules: RuleSet): PlayerAction {
-  const hand = view.hand;
-  const schlag = view.schlag;
-  // ansage-trumpf-rechter: Farbe des eigenen Rechten, sonst des Guaten, sonst die längste.
+  return { type: 'trumpf', suit: trumpfFor(view.hand, view.schlag, rules) };
+}
+
+/**
+ * `ansage-trumpf-rechter`: Farbe des eigenen Rechten, sonst des Guaten, sonst die längste und
+ * stärkste. Auch für die Suche von „Stark“ und den Trainer (der Gegner sagt so an).
+ */
+export function trumpfFor(hand: readonly Card[], schlag: Schlag | null, rules: RuleSet): Suit {
   let best: { suit: Suit; score: number } | null = null;
   for (const suit of SUITS) {
     let score = suitLength(hand, suit) * 10;
@@ -142,11 +148,10 @@ function chooseTrumpf(view: HandView, rules: RuleSet): PlayerAction {
       const guate = guateOf(ctx);
       if (schlag !== '6' && rechter && hand.includes(rechter)) score += 1000;
       if (guate && hand.includes(guate)) score += 500;
-      // Eine eigene Schlagkarte in einer anderen Farbe bleibt „weiterer Schlag“ – kein Abzug.
     }
     if (!best || score > best.score) best = { suit, score };
   }
-  return { type: 'trumpf', suit: best!.suit };
+  return best!.suit;
 }
 
 // --- Antworten auf Rückfragen ---------------------------------------------------------------

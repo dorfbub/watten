@@ -5,8 +5,9 @@ import {
   DEFAULT_RULES,
   applyTableAction,
   createTable,
-  legalCalls,
+  legalActions,
   legalCards,
+  pendingSeats,
   startHand,
   tableViewFor,
 } from '@schafkopf/core';
@@ -17,7 +18,7 @@ import { TutorSession } from './session';
 
 /** Tisch mit dir auf Platz 0 und drei Bots; gespielt wird mit festen Zügen. */
 function table(): TableState {
-  let t: TableState = {
+  const t: TableState = {
     ...createTable(DEFAULT_RULES),
     seats: ['Du', 'A', 'B', 'C'].map((name, i) => ({
       name,
@@ -25,32 +26,18 @@ function table(): TableState {
       connected: true,
     })),
   };
-  // Ein Seed, bei dem jemand spielt (nicht zusammengeworfen): die Bots sagen an, du nicht.
-  for (let seed = 1; ; seed++) {
-    const started = startHand(t, seed);
-    if (!started.ok) throw new Error(started.error);
-    t = advance(started.table, (s) => s.hand!.phase !== 'bidding');
-    if (t.hand!.phase === 'playing') return t;
-    t = { ...createTable(DEFAULT_RULES), seats: t.seats };
-  }
+  const started = startHand(t, 3);
+  if (!started.ok) throw new Error(started.error);
+  return started.table;
 }
 
-/** Ansage: Platz 1 will spielen, alle anderen „weiter“; im Spiel die erste erlaubte Karte. */
+/** Wer dran oder gefragt ist, nimmt die erste erlaubte Aktion – nie bieten. */
 function step(t: TableState): Action | null {
   const hand = t.hand!;
-  const seat = hand.turn;
-  if (hand.phase === 'bidding') {
-    const calls = legalCalls(hand, seat);
-    const want =
-      seat === 1
-        ? (calls.find((c) => c.type === 'interest') ??
-          calls.find((c) => c.type === 'declare') ??
-          calls[0]!)
-        : (calls.find((c) => c.type === 'pass') ?? calls[0]!);
-    return { seat, type: 'bid', call: want };
-  }
-  if (hand.phase === 'playing') return { seat, type: 'play', card: legalCards(hand, seat)[0]! };
-  return null;
+  if (hand.phase === 'finished') return null;
+  const seat = pendingSeats(hand)[0]!;
+  const action = legalActions(hand, seat).find((a) => a.type !== 'bieten');
+  return action ? { ...action, seat } : null;
 }
 
 function advance(t: TableState, stop: (t: TableState) => boolean): TableState {
@@ -67,7 +54,7 @@ function advance(t: TableState, stop: (t: TableState) => boolean): TableState {
 
 const view = (t: TableState): TableView => tableViewFor(t, 0);
 const myCardTurn = (t: TableState) =>
-  t.hand!.phase === 'playing' && t.hand!.turn === 0 && legalCards(t.hand!, 0).length > 1;
+  t.hand!.phase === 'playing' && legalCards(t.hand!, 0).length > 1;
 
 /** Rechenwerk zum Steuern: merkt sich die Anfragen, antwortet mit festen Werten. */
 function stubEngine(opts: { auto?: boolean; review?: Partial<Review> } = {}) {
@@ -75,20 +62,20 @@ function stubEngine(opts: { auto?: boolean; review?: Partial<Review> } = {}) {
   const engine: TutorEngine = {
     advise(input) {
       inputs.push(input);
-      const card = input.view.legalCards[0]!;
+      const cards = input.view.legalActions.flatMap((a) => (a.type === 'play' ? [a.card] : []));
       const advice: Advice = {
         ask: 'card',
-        options: input.view.legalCards.map((c, i) => ({
+        options: cards.map((c, i) => ({
           option: { type: 'card', card: c },
-          cents: 10 - i,
-          estimated: false,
+          chance: 0.6 - i / 10,
+          points: 1 - i / 2,
         })),
-        recommended: { type: 'card', card },
+        recommended: { type: 'card', card: cards[0]! },
         basis: 'suche',
-        reasons: [{ id: 'karte.schmieren', area: 'zugeben', favored: [], params: {} }],
+        reasons: [{ id: 'karte-partner-vorn', area: 'karte', favored: [], params: {} }],
         overruled: [],
-        hint: { key: 'denkanstoss.karte.schmieren', params: { partner: 1 } },
-        importance: { stakeCents: 20, level: opts.auto ? 'hoch' : 'niedrig', auto: !!opts.auto },
+        hint: { key: 'denkanstoss.karte-partner-vorn', params: {} },
+        importance: { stakePoints: 1, level: opts.auto ? 'hoch' : 'niedrig', auto: !!opts.auto },
       };
       return Promise.resolve(advice);
     },
@@ -98,7 +85,8 @@ function stubEngine(opts: { auto?: boolean; review?: Partial<Review> } = {}) {
         verdict: 'fehler',
         move,
         best: move,
-        lossCents: 12,
+        lossPoints: 0.6,
+        lossChance: 0.15,
         rule: null,
         misleading: null,
         mention: true,
@@ -112,14 +100,14 @@ function stubEngine(opts: { auto?: boolean; review?: Partial<Review> } = {}) {
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
-describe('Trainer am Tisch (T2)', () => {
+describe('Trainer am Tisch (W16)', () => {
   it('sammelt die gesehenen Stiche und gibt sie vollständig weiter', async () => {
     const { engine, inputs } = stubEngine();
     const session = new TutorSession(engine, false);
     let t = table();
     session.update(view(t));
     // Stich für Stich weiter; jede Sicht geht an den Trainer.
-    while (t.hand!.phase === 'playing' && t.hand!.tricks.length < 3) {
+    while (t.hand!.phase !== 'finished' && t.hand!.tricks.length < 2) {
       t = advance(t, (s) => s !== t);
       session.update(view(t));
     }
@@ -229,7 +217,7 @@ describe('Trainer am Tisch (T2)', () => {
   });
 
   it('nennt gute Züge nicht und merkt sie nicht für den Rückblick', async () => {
-    const { engine } = stubEngine({ review: { verdict: 'gut', mention: false, lossCents: 0 } });
+    const { engine } = stubEngine({ review: { verdict: 'gut', mention: false, lossPoints: 0 } });
     const session = new TutorSession(engine, true);
     const t = advance(table(), myCardTurn);
     session.update(view(t));
