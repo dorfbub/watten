@@ -16,7 +16,7 @@
 
 import type { ClientMessage, ClientTransport, HostMessage, HostTransport } from './protocol';
 
-const PREFIX = 'schafkopf.bc.';
+const PREFIX = 'watten.bc.';
 
 type Packet =
   | { kind: 'up'; host: string }

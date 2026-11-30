@@ -49,7 +49,7 @@ function remembered(storage: () => Storage, key: string, create: () => string): 
  * Kennung dieses Browser-Tabs. Übersteht ein Neuladen (so findet man seinen
  * Platz wieder), ist aber pro Tab verschieden – zwei Tabs sind zwei Spieler.
  */
-const CLIENT_ID_KEY = 'schafkopf.clientId';
+const CLIENT_ID_KEY = 'watten.clientId';
 
 function clientId(): string {
   return remembered(
@@ -72,12 +72,12 @@ function clientId(): string {
 // hostet; dann wird nichts fortgesetzt, sonst gäbe es zwei Hosts im selben Raum.
 // ---------------------------------------------------------------------------
 
-const SAVE_KEY = 'schafkopf.host';
+const SAVE_KEY = 'watten.host';
 /** Erhöhen, wenn sich die Hülle (`StoredTable`) ändert; der Inhalt hat eine eigene Version. */
 const SAVE_VERSION = 1;
 /** Ältere Stände gelten als vergessen und werden verworfen. */
 const SAVE_MAX_AGE_MS = 12 * 60 * 60 * 1000;
-const HOST_LOCK = 'schafkopf.host';
+const HOST_LOCK = 'watten.host';
 
 interface StoredTable {
   v: number;
@@ -205,7 +205,7 @@ function keepSaved(host: HostSession, owner: string, name: string): (clear: bool
 
 export function loadName(): string {
   try {
-    return localStorage.getItem('schafkopf.name') ?? '';
+    return localStorage.getItem('watten.name') ?? '';
   } catch {
     return '';
   }
@@ -213,7 +213,7 @@ export function loadName(): string {
 
 export function saveName(name: string): void {
   try {
-    localStorage.setItem('schafkopf.name', name);
+    localStorage.setItem('watten.name', name);
   } catch {
     // ohne Speicher wird der Name eben nicht gemerkt
   }

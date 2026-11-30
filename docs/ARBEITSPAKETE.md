@@ -338,6 +338,11 @@ Alles in `packages/core/src/watten/`, erreichbar über `@schafkopf/core/watten`,
 - **Umfang:** Repo öffentlich stellen (nur nach Lukas' OK), Pages einschalten, PWA-Name und Icon,
   Lizenzen der Kartenbilder prüfen.
 - **Abnahme:** Live-Adresse erreichbar, installierbar.
+- **Stand (30.11.2026):** Auf Lukas' Wunsch vor W4 vorgezogen („wie beim Schafkopf“). Interne
+  Kennungen auf `watten` umgestellt (Speicher, Web Lock, Service-Worker-Cache, `BroadcastChannel`,
+  Trystero-App-Kennung), eigenes App-Symbol mit der Weli (Salzburger Bild, eigene Zeichnung).
+  Repo öffentlich, Pages über GitHub Actions, Repo-Variable `PAGES=true`. Live:
+  https://dorfbub.github.io/watten/
 
 ### W13 · Weli im bayerischen Blatt
 

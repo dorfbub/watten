@@ -193,7 +193,5 @@ test('Ausgeschaltet sitzt Max Weber nicht mit am Tisch', async ({ page }) => {
   await expect(page.getByRole('group', { name: 'Deine Karten' })).toBeVisible();
   await expect(page.locator('.tutor-figur')).toHaveCount(0);
   // Die Wahl gilt für dieses Gerät; beim nächsten Tisch ist sie noch aus.
-  expect(await page.evaluate(() => localStorage.getItem('schafkopf.tutor'))).toContain(
-    '"on":false',
-  );
+  expect(await page.evaluate(() => localStorage.getItem('watten.tutor'))).toContain('"on":false');
 });

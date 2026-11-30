@@ -10,7 +10,7 @@
  */
 const VERSION = '__VERSION__';
 const PRECACHE = __PRECACHE__;
-const CACHE = `schafkopf-${VERSION}`;
+const CACHE = `watten-${VERSION}`;
 
 self.addEventListener('install', (event) => {
   // `cache: 'reload'` umgeht den HTTP-Cache, sonst landen u. U. alte Dateien im neuen Cache.
@@ -27,9 +27,7 @@ self.addEventListener('activate', (event) => {
       .keys()
       .then((keys) =>
         Promise.all(
-          keys
-            .filter((k) => k.startsWith('schafkopf-') && k !== CACHE)
-            .map((k) => caches.delete(k)),
+          keys.filter((k) => k.startsWith('watten-') && k !== CACHE).map((k) => caches.delete(k)),
         ),
       )
       .then(() => self.clients.claim()),

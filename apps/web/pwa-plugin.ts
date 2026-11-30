@@ -17,11 +17,11 @@ const PUBLIC_FILES = ['manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-
  */
 export function pwaPlugin(buildId: string): Plugin {
   return {
-    name: 'schafkopf-pwa',
+    name: 'watten-pwa',
     apply: 'build',
     enforce: 'post',
     generateBundle(_options, bundle) {
-      // Relative Adressen: gelten unter jedem Unterverzeichnis (GitHub Pages: /schafkopf/).
+      // Relative Adressen: gelten unter jedem Unterverzeichnis (GitHub Pages: /watten/).
       const precache = ['./', ...[...Object.keys(bundle), ...PUBLIC_FILES].map((f) => `./${f}`)];
       const template = readFileSync(join(here, 'src/sw.template.js'), 'utf8');
       this.emitFile({

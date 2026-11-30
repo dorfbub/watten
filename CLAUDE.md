@@ -75,10 +75,10 @@ Einzelne Testdatei: `npx vitest run packages/core/test/hand.test.ts`
 - **Importnamen `@schafkopf/*`** (Paketnamen in `packages/*` und `apps/web`): Umbenennen würde fast
   jede Datei ändern und jeden Merge aus dem Schafkopf teuer machen. Neue Pakete oder Importe folgen
   demselben Schema.
-- **Interne Kennungen** mit `schafkopf`: Schlüssel im localStorage und sessionStorage, Web Lock,
-  Cache-Name des Service Workers, `BroadcastChannel`-Präfix und die Trystero-App-Kennung. **Vor der
-  Veröffentlichung (W12) umstellen:** `dorfbub.github.io/schafkopf` und `…/watten` liegen auf
-  demselben Ursprung, Speicher und Caches beider Apps kämen sich sonst in die Quere.
+- **Interne Kennungen heißen `watten`** (seit W12): Schlüssel im localStorage und sessionStorage,
+  Web Lock, Cache-Name des Service Workers, `BroadcastChannel`-Präfix und die Trystero-App-Kennung.
+  `dorfbub.github.io/schafkopf` und `…/watten` liegen auf demselben Ursprung; kämen beim Upstream-
+  Merge wieder `schafkopf`-Kennungen herein, behält die Watten-Fassung recht.
 
 ## Upstream mergen
 

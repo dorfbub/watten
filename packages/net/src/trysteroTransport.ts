@@ -28,7 +28,7 @@ import {
 } from './signaling';
 
 /** Trennt unsere Räume von denen anderer Trystero-Apps. Nicht ändern – sonst finden sich alte und neue Versionen nicht. */
-const APP_ID = 'schafkopf-app-p2p-v1';
+const APP_ID = 'watten-app-p2p-v1';
 
 export interface TrysteroOptions {
   /** Vermittlungsweg; Standard `DEFAULT_STRATEGY`. Host und Gäste müssen denselben nutzen. */

@@ -16,7 +16,7 @@ export interface TutorSettings {
 
 export const DEFAULT_TUTOR_SETTINGS: TutorSettings = { on: true, auto: true };
 
-const KEY = 'schafkopf.tutor';
+const KEY = 'watten.tutor';
 
 function read(): TutorSettings {
   try {

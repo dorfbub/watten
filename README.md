@@ -2,9 +2,10 @@
 
 Online-Watten für Freundesrunden – direkt von Browser zu Browser, ohne gemieteten Server.
 
-> **Im Aufbau.** Südtiroler Watten lässt sich schon spielen, allerdings an einem schlichten
-> Prüftisch und gegen Bots, die zufällig spielen. Der Umbau läuft in
-> [Arbeitspaketen](docs/ARBEITSPAKETE.md).
+**Spielen: [dorfbub.github.io/watten](https://dorfbub.github.io/watten/)**
+
+> **Im Aufbau.** Südtiroler Watten ist spielbar, die Bots spielen aber noch zufällig, und bayerisches
+> Watten fehlt. Der Umbau läuft in [Arbeitspaketen](docs/ARBEITSPAKETE.md).
 
 ## Ziel
 
@@ -19,13 +20,13 @@ Online-Watten für Freundesrunden – direkt von Browser zu Browser, ohne gemiet
 | --------------------------------------------------------- | -------------------------------------------------- |
 | Netz, Lobby, Gestaltung, Kartenbilder, installierbare App | vom Schafkopf übernommen                           |
 | Spielregeln                                               | Südtiroler Watten fertig, bayerisch folgt (W4)     |
-| Spieltisch                                                | schlichter Prüftisch, der Watten-Tisch folgt (W8)  |
+| Spieltisch                                                | Watten-Tisch (W8) mit Südtiroler Optionen (W6)     |
 | Bots                                                      | Zufallsbot; „Normal“ und „Stark“ folgen (W10, W11) |
 | Trainer                                                   | noch Schafkopf, ruht seit W7, Umbau in W16         |
-| Veröffentlichung                                          | noch keine; sobald es spielbar ist (W12)           |
+| Veröffentlichung                                          | live auf GitHub Pages (W12)                        |
 
 Grundlage der Regeln ist die [Recherche](docs/watten-recherche.md); verbindlich wird
-[docs/REGELN.md](docs/REGELN.md) mit Paket W1.
+[docs/REGELN.md](docs/REGELN.md).
 
 ## Entwickeln
 

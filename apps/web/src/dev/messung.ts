@@ -14,7 +14,7 @@
 
 import { joinTable, openTable } from '../connection';
 
-const CHANNEL = 'schafkopf-messung';
+const CHANNEL = 'watten-messung';
 const RESULTS_KEY = 'messung.ergebnisse';
 const OPEN_KEY = 'messung.eroeffnen';
 const ATTEMPT_TIMEOUT_MS = 60_000;
