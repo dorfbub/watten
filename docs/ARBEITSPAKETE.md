@@ -40,7 +40,7 @@ gemergt statt geteilt werden.
 | 4      | Veröffentlichen und Feinschliff | W12, W13       |
 | später | Ausbau (Backlog)                | W14–W17        |
 
-Abhängigkeiten: W0 und W1 parallel; W1 → W2 → W3 → W4/W5 (parallel möglich, berühren aber
+Abhängigkeiten: W0 und W1 parallel; W1 → W2 → W3 → W5 → W4 (Südtiroler zuerst; parallel möglich, berühren aber
 dieselbe Rangfolge – besser nacheinander) → W6. W7 braucht W2 und W4. W8 braucht W7. W9 braucht W6.
 W10 braucht W4/W5, W11 braucht W10. W12 nach W8.
 
@@ -193,12 +193,12 @@ Sonnet für klar beschriebene Umsetzung.
 - **W16 · Trainer** nach Vorbild von Max im Schafkopf (erst wenn W11 steht).
 - **W17 · Sechs Spieler in zwei Dreierteams** (Südtirol).
 
-## Offene Fragen an Lukas (für W1)
+## Entscheidungen von Lukas (30.11.2026)
 
-1. **Welche Variante zuerst?** Vorschlag: bayerisch (näher an der Schafkopf-Runde, Blatt fertig).
-2. **Südtiroler Standard: blind oder offen?** Blind ist die traditionelle Form, offen ist für
-   Anfänger leichter. Vorschlag: blind als Standard, offen als Option.
-3. **Spielziel:** bayerisch 11 oder 15, Südtiroler 15 (11/18 als Option)?
-4. **Bieten jederzeit oder nur, wenn man selbst am Zug ist?** Die Quellen widersprechen sich.
-5. **Kritische im Südtiroler Spiel** von Anfang an als Option oder erst später (W15)?
-6. **Repo öffentlich**, sobald spielbar (wie Schafkopf), oder privat lassen?
+1. **Südtiroler zuerst.** W5 kommt vor W4; W7–W11 bauen zuerst auf Südtiroler Watten, bayerisch
+   folgt.
+2. **Südtiroler Standard: blind.** Offenes Watten kommt später (W15).
+3. **Spielziel wählbar, Standard 15** – in beiden Varianten (Auswahl z. B. 11/15/18).
+4. **Bieten jederzeit**, nicht nur wenn man am Zug ist.
+5. **Kritische im Südtiroler Spiel erst später** (W15).
+6. **Repo öffentlich**, sobald es spielbar ist (W12).
