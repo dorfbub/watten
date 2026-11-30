@@ -49,7 +49,7 @@ export interface RuleSet {
   blind: boolean;
   /** Bieten nur, wenn das eigene Team am Zug ist. */
   bidOnlyOnTurn: boolean;
-  /** „Nichts“ ansagen. Kommt erst mit W6, bis dahin immer `false`. */
+  /** „Nichts“ ansagen: kein Schlag und/oder kein Trumpf (REGELN 3.3, A22–A26). */
   allowNichts: boolean;
   schoenere: boolean;
   schlagtausch: boolean;
@@ -239,9 +239,7 @@ export function parseRuleOptions(raw: unknown): RuleOptions | null {
   const inactive = variant === 'suedtirol' ? BAYERISCH_ONLY : SUEDTIROL_ONLY;
   const defaults = defaultRules(variant);
   const reset = Object.fromEntries(inactive.map((key) => [key, defaults[key]]));
-  const result: RuleOptions = { ...options, ...(reset as Partial<RuleOptions>) };
-  // „Nichts ansagen“ kennt der Kern erst ab W6.
-  return result.allowNichts ? null : result;
+  return { ...options, ...(reset as Partial<RuleOptions>) };
 }
 
 /** Übernimmt geprüfte Einstellungen in ein `RuleSet`. */

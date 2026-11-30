@@ -1,7 +1,7 @@
 import {
   type HandView,
   type PlayerAction,
-  type Rank,
+  type Schlag,
   SUITS,
   type Suit,
   type TableView,
@@ -29,7 +29,13 @@ function FocusAnchor() {
 }
 
 /** Eine Beispielkarte zum Schlag, damit man den Rang sofort sieht (Weli als eigene Karte). */
-function RankFace({ rank }: { rank: Rank }) {
+function RankFace({ rank }: { rank: Schlag }) {
+  if (rank === 'nichts')
+    return (
+      <span className="wahl__karte wahl__karte--nichts" aria-hidden="true">
+        –
+      </span>
+    );
   return (
     <span className="wahl__karte" aria-hidden="true">
       <CardView card={rank === '6' ? WELI : (`H${rank}` as const)} />
@@ -116,8 +122,22 @@ export function AnsageDialog({ view, hand, seats, onAct }: Props) {
                 {SUIT_NAME[suit]}
               </button>
             ))}
+            {suits.includes('nichts') && (
+              <button
+                type="button"
+                className="wahl wahl--nichts"
+                onClick={() => onAct({ type: 'trumpf', suit: 'nichts' })}
+              >
+                {TABLE_TEXT.nichts}
+              </button>
+            )}
           </div>
         </fieldset>
+      )}
+      {(ranks.includes('nichts') || suits.includes('nichts')) && (
+        <p className="ansage__text">
+          {schlagStep ? TABLE_TEXT.nichtsSchlagHint : TABLE_TEXT.nichtsTrumpfHint}
+        </p>
       )}
       {extra.some((a) => a.type === 'schoenere') && (
         <p className="ansage__text">{TABLE_TEXT.schoenereHint}</p>

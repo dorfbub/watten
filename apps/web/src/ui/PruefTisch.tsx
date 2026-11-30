@@ -9,7 +9,7 @@ import {
   type Trick,
 } from '@schafkopf/core';
 import type { AbsentSeatInfo } from '@schafkopf/net';
-import { PRUEF_TEXT as T, RULES_TEXT, SUIT_NAME, schlagName } from '../i18n/de';
+import { PRUEF_TEXT as T, RULES_TEXT, schlagName, trumpfName } from '../i18n/de';
 import { CardThemeContext, cardTheme } from './cardTheme';
 import { CardView, cardLabel } from './CardView';
 import { Button, Tafel } from './kit';
@@ -124,7 +124,11 @@ export function PruefTisch({ view, onAct, onNext, onLeave, absent, onStandInNow 
             </dd>
             <dt>{T.trumpf}</dt>
             <dd data-testid="trumpf">
-              {hand.trumpf ? SUIT_NAME[hand.trumpf] : hand.ansage.trumpfSaid ? T.secret : T.notSaid}
+              {hand.trumpf
+                ? trumpfName(hand.trumpf)
+                : hand.ansage.trumpfSaid
+                  ? T.secret
+                  : T.notSaid}
             </dd>
           </dl>
           {hand.ansage.swapped && <p className="tafel__text">{T.swapped}</p>}

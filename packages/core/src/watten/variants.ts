@@ -6,7 +6,16 @@
  * Seit W5a gibt es den Eintrag `suedtirol`; `bayerisch` folgt mit W4.
  */
 
-import { type Card, type Rank, type Suit, type Variant, RANKS, WELI } from './cards';
+import {
+  type Card,
+  type Rank,
+  type Schlag,
+  type Suit,
+  type Trumpf,
+  type Variant,
+  RANKS,
+  WELI,
+} from './cards';
 import { card, createDeck, naturalIndex, rankOf, suitOf } from './cards';
 import type { RuleSet } from './rules';
 
@@ -15,8 +24,10 @@ export type Tier = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 /** Schlag und Trumpf einer Runde samt den Regeln, die die Rangfolge beeinflussen. */
 export interface RankContext {
-  schlag: Rank;
-  trumpf: Suit;
+  /** `'nichts'`: kein Schlag (A23). */
+  schlag: Schlag;
+  /** `'nichts'`: kein Trumpf (A24). */
+  trumpf: Trumpf;
   rules: RuleSet;
 }
 
@@ -48,13 +59,19 @@ const RING = RANKS.filter((r) => r !== '6');
  * mit `weliAlwaysTrump` in die Trumpffarbe, sonst ist sie die kleinste Schellen.
  */
 export function effectiveSuit(c: Card, ctx: RankContext): Suit {
+  if (ctx.trumpf === 'nichts') return suitOf(c);
   if (c === WELI && (ctx.schlag === '6' || ctx.rules.weliAlwaysTrump)) return ctx.trumpf;
   return suitOf(c);
 }
 
-/** Der Rechte: Schlagrang in Trumpffarbe; bei Schlag Weli die Weli selbst. */
-export function rechterOf(ctx: RankContext): Card {
-  return ctx.schlag === '6' ? WELI : card(ctx.trumpf, ctx.schlag);
+/**
+ * Der Rechte: Schlagrang in Trumpffarbe; bei Schlag Weli die Weli selbst (auch ohne Trumpf die
+ * höchste Karte, A24). Ohne Schlag oder ohne Trumpf gibt es keinen (A23, A24).
+ */
+export function rechterOf(ctx: RankContext): Card | null {
+  if (ctx.schlag === '6') return WELI;
+  if (ctx.schlag === 'nichts' || ctx.trumpf === 'nichts') return null;
+  return card(ctx.trumpf, ctx.schlag);
 }
 
 /**
@@ -64,6 +81,8 @@ export function rechterOf(ctx: RankContext): Card {
  */
 export function guateOf(ctx: RankContext): Card | null {
   const { schlag, trumpf, rules } = ctx;
+  // Ohne Schlag oder ohne Trumpf gibt es keinen Guaten (A23, A24).
+  if (schlag === 'nichts' || trumpf === 'nichts') return null;
   if (schlag === '6') return rules.weliGuate ? card(trumpf, '7') : null;
   if (schlag === 'A') {
     return trumpf === 'schellen' && rules.guateZuSchellenAss === 'weli' ? WELI : card(trumpf, '7');
@@ -71,19 +90,33 @@ export function guateOf(ctx: RankContext): Card | null {
   return card(trumpf, RING[RING.indexOf(schlag) - 1]!);
 }
 
-/** Ein weiterer Schlag: Schlagrang, aber nicht der Rechte. Bei Schlag Weli gibt es keine. */
+/**
+ * Ein weiterer Schlag: Schlagrang, aber nicht der Rechte. Bei Schlag Weli gibt es keine; ohne
+ * Trumpf sind alle vier Karten des Schlags gleichrangige Schläge (A24).
+ */
 function isWeitererSchlag(c: Card, ctx: RankContext): boolean {
-  return ctx.schlag !== '6' && rankOf(c) === ctx.schlag && c !== rechterOf(ctx);
+  return (
+    ctx.schlag !== '6' &&
+    ctx.schlag !== 'nichts' &&
+    rankOf(c) === ctx.schlag &&
+    c !== rechterOf(ctx)
+  );
 }
 
-/** Ist die Karte in dieser Runde ein Trumpf (Trumpffarbe, also auch Rechter und Guate)? */
+/**
+ * Ist die Karte in dieser Runde ein Trumpf (Trumpffarbe, also auch Rechter und Guate)? Ohne
+ * Trumpf ist keine Karte Trumpf – auch die Weli als Schlag nicht (A24, A26).
+ */
 export function isTrump(c: Card, ctx: RankContext): boolean {
+  if (ctx.trumpf === 'nichts') return false;
   return c === guateOf(ctx) || c === rechterOf(ctx) || effectiveSuit(c, ctx) === ctx.trumpf;
 }
 
 function suedtirolTier(c: Card, led: Card, ctx: RankContext): Tier {
-  if (c === guateOf(ctx)) return 2;
-  if (c === rechterOf(ctx)) return 3;
+  const guate = guateOf(ctx);
+  const rechter = rechterOf(ctx);
+  if (guate !== null && c === guate) return 2;
+  if (rechter !== null && c === rechter) return 3;
   if (isWeitererSchlag(c, ctx)) return 4;
   if (effectiveSuit(c, ctx) === ctx.trumpf) return 5;
   if (effectiveSuit(c, ctx) === effectiveSuit(led, ctx)) return 6;
@@ -100,6 +133,7 @@ function suedtirolLegalCards(hand: readonly Card[], ctx: FollowContext): Card[] 
   const led = ctx.trick[0];
   if (led === undefined) return [...hand];
   const guate = guateOf(ctx);
+  // Ohne Trumpf gibt es keinen Trumpfzwang (A26).
   const triggers = isTrump(led, ctx) && (led !== guate || ctx.rules.zugebenAufGuaten);
   if (!triggers) return [...hand];
   const rechter = rechterOf(ctx);

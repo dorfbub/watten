@@ -221,6 +221,14 @@ describe('Gestrichen und die Vier (REGELN 4.8, 7.5)', () => {
     expect(vierGehen([13, 7], { ...RULES, gestrichenBid: 'aus' })).toBeNull();
   });
 
+  it('gestrichenMinLead: Mindestabstand für die Vier (W6)', () => {
+    // 0 = immer, sobald genau ein Team gestrichen ist; größer = erst ab diesem Vorsprung.
+    expect(vierGehen([13, 12], { ...RULES, gestrichenMinLead: 0 })).toEqual({ team: 0, value: 4 });
+    expect(vierGehen([13, 8], { ...RULES, gestrichenMinLead: 6 })).toBeNull();
+    expect(vierGehen([13, 7], { ...RULES, gestrichenMinLead: 6 })).toEqual({ team: 0, value: 4 });
+    expect(vierGehen([13, 7], { ...RULES, gestrichenBid: 3 })).toEqual({ team: 0, value: 3 });
+  });
+
   it('P10: Ansager des gestrichenen Teams hält → um 4', () => {
     let s = afterAnsage([13, 7]);
     expect(s.question).toEqual({ kind: 'vier', value: 4, to: [0] });

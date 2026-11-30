@@ -8,7 +8,7 @@
  */
 
 import { isSeed } from '../rng';
-import { RANKS, SUITS, isCard } from './cards';
+import { NICHTS, RANKS, SUITS, isCard } from './cards';
 import { dealHand } from './deal';
 import { SEATS } from './hand';
 import { parseRuleOptions } from './rules';
@@ -64,8 +64,8 @@ function isResult(v: unknown): boolean {
     isTeam(v.winner) &&
     isInt(v.points, 0) &&
     ['stiche', 'gegangen', 'vierAbgelehnt', 'maschine'].includes(v.reason as string) &&
-    (RANKS as readonly unknown[]).includes(v.schlag) &&
-    (SUITS as readonly unknown[]).includes(v.trumpf) &&
+    (v.schlag === NICHTS || (RANKS as readonly unknown[]).includes(v.schlag)) &&
+    (v.trumpf === NICHTS || (SUITS as readonly unknown[]).includes(v.trumpf)) &&
     isScore(v.tricks) &&
     isInt(v.value, 0)
   );

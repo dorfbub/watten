@@ -110,10 +110,19 @@ test('Bieten: der Gast bietet, die Gastgeberin wird gefragt und hält', async ({
 test('Blindwatten: wer nicht ansagt, hält die Karten verdeckt und sieht Schlag und Trumpf nicht', async ({
   page,
 }) => {
-  // Der erste Geber kommt aus dem Seed; probieren, bis Hanni keine Ansagerin ist.
+  // Der erste Geber kommt aus dem Seed; probieren, bis Hanni keine Ansagerin ist. Die Bots
+  // überlegen lange, damit die Ansage auch auf einem langsamen CI-Runner nicht schon vorbei ist.
   for (let seed = 1; seed < 12; seed++) {
-    await startSolo(page, 'Hanni', undefined, `${E2E_QUERY}&seed=${seed}&botDelay=600`);
+    await startSolo(
+      page,
+      'Hanni',
+      undefined,
+      `${E2E_QUERY.replace('botDelay=0', 'botDelay=2000')}&seed=${seed}`,
+    );
     const hidden = page.getByRole('group', { name: 'Deine Karten, noch verdeckt' });
+    const open = page.getByRole('group', { name: 'Deine Karten', exact: true });
+    // Erst warten, bis die Hand da ist – verdeckt (blind) oder offen (Ansagerin).
+    await expect(hidden.or(open)).toBeVisible();
     if (await hidden.isVisible()) {
       await expect(page.locator('.eigen .marke')).toHaveCount(0); // keine Ansagerin
       // Nach der Ansage dreht sich die Hand um – Schlag und Trumpf bleiben geheim.

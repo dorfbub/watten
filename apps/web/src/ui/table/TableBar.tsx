@@ -1,5 +1,5 @@
 import { type HandView, type TableView, teamOf } from '@schafkopf/core';
-import { RULES_TEXT, SUIT_NAME, TABLE_TEXT, schlagName } from '../../i18n/de';
+import { RULES_TEXT, TABLE_TEXT, schlagName, trumpfName } from '../../i18n/de';
 import { Button } from '../kit';
 import type { SeatInfo } from './layout';
 import { ansagerOf } from './Seats';
@@ -60,7 +60,7 @@ export function TableBar({ view, hand, seats, rulesOpen, onRules, onEvening, onL
   } else if (hand.schlag && hand.trumpf) {
     status = (
       <b className="tisch-leiste__spiel">
-        {TABLE_TEXT.schlagTrumpf(schlagName(hand.schlag), SUIT_NAME[hand.trumpf])}
+        {TABLE_TEXT.schlagTrumpf(schlagName(hand.schlag), trumpfName(hand.trumpf))}
       </b>
     );
   } else {

@@ -6,11 +6,11 @@
  * Seed.
  *
  * Gegeben wird in `deal.ts`. Ansage, Schönere, Schlagtausch und Stiche seit W5a; Bieten und
- * „die Vier“ seit W5b.
+ * „die Vier“ seit W5b; „nichts“ ansagen seit W6.
  */
 
 import { type Seed, createRng, shuffle } from '../rng';
-import type { Card, Rank, Suit } from './cards';
+import { type Card, NICHTS, type Schlag, type Suit, type Trumpf } from './cards';
 import { gestrichen, vierGehen } from './match';
 import type { BiddingState, BidRecord, Question } from './questions';
 import type { RuleSet } from './rules';
@@ -59,8 +59,9 @@ export interface HandState {
 
 export interface AnsageState {
   step: 'schlag' | 'trumpf' | 'done';
-  schlag: Rank | null;
-  trumpf: Suit | null;
+  /** `null` = noch nicht angesagt; `'nichts'` = kein Schlag (A22). */
+  schlag: Schlag | null;
+  trumpf: Trumpf | null;
   /** Schlagtausch angenommen: Geber sagt Schlag, Vorhand Trumpf; Vorhand spielt trotzdem aus. */
   swapped: boolean;
   /** Wer in dieser Runde schon Schönere verlangt hat. */
@@ -92,8 +93,8 @@ export interface HandResult {
   points: number;
   reason: 'stiche' | 'gegangen' | 'vierAbgelehnt' | 'maschine';
   /** Mit dem Ende der Runde für alle aufgedeckt. */
-  schlag: Rank;
-  trumpf: Suit;
+  schlag: Schlag;
+  trumpf: Trumpf;
   /** Stiche je Team. */
   tricks: [number, number];
   /** Rundenwert am Ende (für die Anzeige „um 4 gespielt“). */
@@ -101,8 +102,9 @@ export interface HandResult {
 }
 
 export type PlayerAction =
-  | { type: 'schlag'; rank: Rank }
-  | { type: 'trumpf'; suit: Suit }
+  /** `'nichts'` nur mit `allowNichts` (A22). */
+  | { type: 'schlag'; rank: Schlag }
+  | { type: 'trumpf'; suit: Trumpf }
   /** Verlangen bzw. vorschlagen; die Antwort kommt als `respond`. */
   | { type: 'schoenere' }
   | { type: 'schlagtausch' }
@@ -238,9 +240,12 @@ function ansageActions(state: HandState, seat: Seat): PlayerAction[] {
     for (const rank of variantOf(state.rules).schlaege(state.rules)) {
       actions.push({ type: 'schlag', rank });
     }
+    // „nichts“ hinter den Rängen: `legalActions[0]` bleibt ein echter Schlag (Notfallzug).
+    if (state.rules.allowNichts) actions.push({ type: 'schlag', rank: NICHTS });
   }
   if (step === 'trumpf' && seat === trumpfAnsager(state)) {
     for (const suit of SUIT_ORDER) actions.push({ type: 'trumpf', suit });
+    if (state.rules.allowNichts) actions.push({ type: 'trumpf', suit: NICHTS });
   }
   if (canAskSchoenere(state, seat)) actions.push({ type: 'schoenere' });
   if (canAskSchlagtausch(state, seat)) actions.push({ type: 'schlagtausch' });
@@ -320,10 +325,14 @@ export function applyAction(state: HandState, action: Action): ActionResult {
   }
 }
 
-function sayRank(state: HandState, seat: Seat, rank: Rank): ActionResult {
+function sayRank(state: HandState, seat: Seat, rank: Schlag): ActionResult {
   if (state.phase !== 'ansage' || state.ansage.step !== 'schlag') return fail('wrong_phase');
   if (seat !== schlagAnsager(state)) return fail('not_your_turn');
-  if (!variantOf(state.rules).schlaege(state.rules).includes(rank)) return fail('illegal_schlag');
+  const allowed =
+    rank === NICHTS
+      ? state.rules.allowNichts
+      : variantOf(state.rules).schlaege(state.rules).includes(rank);
+  if (!allowed) return fail('illegal_schlag');
   return ok({
     ...state,
     turn: trumpfAnsager(state),
@@ -331,10 +340,11 @@ function sayRank(state: HandState, seat: Seat, rank: Rank): ActionResult {
   });
 }
 
-function saySuit(state: HandState, seat: Seat, suit: Suit): ActionResult {
+function saySuit(state: HandState, seat: Seat, suit: Trumpf): ActionResult {
   if (state.phase !== 'ansage' || state.ansage.step !== 'trumpf') return fail('wrong_phase');
   if (seat !== trumpfAnsager(state)) return fail('not_your_turn');
-  if (!SUIT_ORDER.includes(suit)) return fail('illegal_trumpf');
+  const allowed = suit === NICHTS ? state.rules.allowNichts : SUIT_ORDER.includes(suit);
+  if (!allowed) return fail('illegal_trumpf');
   // Ausgespielt wird immer von der Vorhand, auch nach einem Schlagtausch.
   const next: HandState = {
     ...state,

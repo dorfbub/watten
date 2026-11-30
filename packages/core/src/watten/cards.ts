@@ -21,6 +21,16 @@ export type Suit = (typeof SUITS)[number];
 export const RANKS = ['A', 'K', 'O', 'U', '10', '9', '8', '7', '6'] as const;
 export type Rank = (typeof RANKS)[number];
 
+/**
+ * „Nichts“ als Schlag bzw. Trumpf (Option `allowNichts`, REGELN 3.3, A22): Dann gibt es keinen
+ * Schlag bzw. keinen Trumpf.
+ */
+export const NICHTS = 'nichts' as const;
+/** Was als Schlag angesagt sein kann. */
+export type Schlag = Rank | typeof NICHTS;
+/** Was als Trumpf angesagt sein kann. */
+export type Trumpf = Suit | typeof NICHTS;
+
 const SUIT_CODE = { eichel: 'E', gras: 'G', herz: 'H', schellen: 'S' } as const;
 type SuitCode = (typeof SUIT_CODE)[Suit];
 const CODE_SUIT: Record<string, Suit> = { E: 'eichel', G: 'gras', H: 'herz', S: 'schellen' };

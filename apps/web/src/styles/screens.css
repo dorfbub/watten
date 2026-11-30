@@ -808,7 +808,20 @@
 .regeln-einstellung__zahl {
   display: grid;
   gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.regeln-einstellung__zahl input {
   max-width: 7rem;
+}
+
+/* Südtiroler Regeln (W6): eine Frage mit Auswahl darunter */
+.regeln-einstellung__teil {
+  margin-top: var(--space-2);
+}
+
+.regeln-einstellung__frage {
+  margin: 0 0 var(--space-1);
   font-size: var(--text-sm);
 }
 

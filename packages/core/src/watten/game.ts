@@ -3,7 +3,7 @@
  * Schafkopf-Kern (`core/game.ts`), damit `host.ts` beim Umschalten (W7) unverändert bleibt.
  */
 
-import { RANKS, SUITS, isCard } from './cards';
+import { NICHTS, RANKS, SUITS, type Schlag, type Trumpf, isCard } from './cards';
 import type { HandState, PlayerAction, Seat } from './hand';
 import { parseRuleOptions, withRuleOptions } from './rules';
 import type { TableState } from './table';
@@ -21,12 +21,12 @@ export function parseAction(raw: unknown): PlayerAction | null {
   if (!isObject(raw)) return null;
   switch (raw.type) {
     case 'schlag':
-      return (RANKS as readonly unknown[]).includes(raw.rank)
-        ? { type: 'schlag', rank: raw.rank as (typeof RANKS)[number] }
+      return raw.rank === NICHTS || (RANKS as readonly unknown[]).includes(raw.rank)
+        ? { type: 'schlag', rank: raw.rank as Schlag }
         : null;
     case 'trumpf':
-      return (SUITS as readonly unknown[]).includes(raw.suit)
-        ? { type: 'trumpf', suit: raw.suit as (typeof SUITS)[number] }
+      return raw.suit === NICHTS || (SUITS as readonly unknown[]).includes(raw.suit)
+        ? { type: 'trumpf', suit: raw.suit as Trumpf }
         : null;
     case 'schoenere':
     case 'schlagtausch':

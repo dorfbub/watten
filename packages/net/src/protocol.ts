@@ -37,7 +37,8 @@ import type { PlayerAction, RuleError, Seat, TableView } from '@schafkopf/core';
  * 20: Watten (W7): neuer Kern – Aktionen `schlag`, `trumpf`, `schoenere`, `schlagtausch`,
  * `bieten`, `respond`, `play`; Sichten mit Rückfrage, Gebot und Partie; Watten-`RuleSet`.
  */
-export const PROTOCOL_VERSION = 20;
+/** 21: Südtiroler Optionen (W6): „nichts“ als Schlag bzw. Trumpf mit `RuleSet.allowNichts`. */
+export const PROTOCOL_VERSION = 21;
 
 export type ClientMessage =
   | {
