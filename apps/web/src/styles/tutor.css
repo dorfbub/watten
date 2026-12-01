@@ -297,8 +297,9 @@
   font-size: var(--text-xs);
 }
 
-/* Hochkant: oben über den Plätzen, über die ganze Breite – unten liegt der Ansage-Dialog. */
-@container tisch (aspect-ratio < 1) {
+/* Hochkant oder schmal: oben über den Plätzen, über die ganze Breite – unten liegt der
+   Ansage-Dialog, und neben einem Dialog ist kein Platz. */
+@container tisch (aspect-ratio < 1) or (max-width: 40rem) {
   .tutor-blase {
     top: var(--space-2);
     bottom: auto;
@@ -423,4 +424,21 @@
 .verlauf__hinweis-wer {
   color: var(--color-accent);
   font-weight: var(--weight-bold);
+}
+
+/* Niedrig (Handy quer): Ist die Blase offen, steht sie links und der Dialog (Ansage, Ergebnis)
+   rechts daneben – sonst verdeckt sie Knöpfe wie „Nächste Runde“. */
+@media (max-height: 30rem) {
+  .tisch__raum:has(.tutor-blase:not([hidden])) .dialog--centered,
+  .tisch__raum:has(.tutor-blase:not([hidden])) .dialog--centered.ansage {
+    left: auto;
+    right: var(--space-3);
+    translate: 0 -50%;
+    width: calc(100% - min(22rem, 46cqw) - var(--control-height) - var(--space-3) * 4);
+  }
+
+  /* So schmal passt das Ergebnis nicht in zwei Spalten: untereinander. */
+  .tisch__raum:has(.tutor-blase:not([hidden])) .dialog--centered.ergebnis {
+    display: block;
+  }
 }
