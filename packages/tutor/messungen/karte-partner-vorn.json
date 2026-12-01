@@ -1,0 +1,17 @@
+{
+  "regel": "karte-partner-vorn",
+  "runden": 20000,
+  "vorkommen": 27599,
+  "lagen": 1500,
+  "punkte": 0.116,
+  "fehler": 0.044,
+  "folgt": 1.313,
+  "widerspricht": 1.197,
+  "verschieden": 159,
+  "zuSelten": false,
+  "parameter": {
+    "runden": 20000,
+    "lagen": 1500,
+    "mindestLagen": 30
+  }
+}

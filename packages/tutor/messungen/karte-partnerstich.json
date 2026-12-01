@@ -1,0 +1,17 @@
+{
+  "regel": "karte-partnerstich",
+  "runden": 20000,
+  "vorkommen": 12557,
+  "lagen": 1500,
+  "punkte": -0.182,
+  "fehler": 0.051,
+  "folgt": 0.285,
+  "widerspricht": 0.467,
+  "verschieden": 186,
+  "zuSelten": false,
+  "parameter": {
+    "runden": 20000,
+    "lagen": 1500,
+    "mindestLagen": 30
+  }
+}

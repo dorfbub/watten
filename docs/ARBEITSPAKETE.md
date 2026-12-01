@@ -389,9 +389,14 @@ Alles in `packages/core/src/watten/`, erreichbar über `@schafkopf/core/watten`,
     abgeklemmt; Schafkopf-Texte und -Tischprobe gelöscht. Tests: Kern (Kennungen, erlaubte
     Empfehlungen, nur eigene Sicht, Faustregel ohne Stiche, Bewertung, Laufzeit), Session, Texte,
     e2e `trainer.spec.ts` (drei Stufen in drei Größen, nicht mit Freunden, ausgeschaltet).
-    Offen: Rückblick-Markierungen in „So wurde gespielt“ (die Session sammelt sie schon) und eine
-    Messung der Faustregeln wie T4.
+    Offen: Rückblick-Markierungen in „So wurde gespielt“ (die Session sammelt sie schon).
 - **W17 · Sechs Spieler in zwei Dreierteams** (Südtirol).
+- **W18 · Faustregeln messen** (wie T4 im Schafkopf).
+  - **Stand (01.12.2026, erledigt auf Branch `w18-faustregeln-messen`):** Messskript
+    `packages/tutor/scripts/messen.ts` (hinter `TUTOR_MESSEN=1`, nicht in CI), Rohdaten in
+    `packages/tutor/messungen/`, Tabelle und Verfahren in `STRATEGIEN-WATTEN.md`. 13 von 15 Regeln
+    gemessen; `karte-partnerstich` und `blind-hoch` schaden, Schönere und Schlagtausch nicht
+    messbar. Offen (wie T4/T5): Max nach Wert ordnen lassen und die schädlichen Regeln überarbeiten.
 
 ## Entscheidungen von Lukas (30.11.2026)
 

@@ -1,0 +1,17 @@
+{
+  "regel": "ansage-trumpf-rechter",
+  "runden": 20000,
+  "vorkommen": 20000,
+  "lagen": 1500,
+  "punkte": 0.813,
+  "fehler": 0.111,
+  "folgt": 0.389,
+  "widerspricht": -0.425,
+  "verschieden": 1028,
+  "zuSelten": false,
+  "parameter": {
+    "runden": 20000,
+    "lagen": 1500,
+    "mindestLagen": 30
+  }
+}

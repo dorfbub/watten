@@ -1,0 +1,17 @@
+{
+  "regel": "blind-hoch",
+  "runden": 20000,
+  "vorkommen": 64841,
+  "lagen": 1500,
+  "punkte": -0.183,
+  "fehler": 0.071,
+  "folgt": 0.135,
+  "widerspricht": 0.319,
+  "verschieden": 354,
+  "zuSelten": false,
+  "parameter": {
+    "runden": 20000,
+    "lagen": 1500,
+    "mindestLagen": 30
+  }
+}

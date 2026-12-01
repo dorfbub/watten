@@ -1,0 +1,17 @@
+{
+  "regel": "bieten-halten-schwelle",
+  "runden": 20000,
+  "vorkommen": 18243,
+  "lagen": 1500,
+  "punkte": 0.355,
+  "fehler": 0.054,
+  "folgt": -1.152,
+  "widerspricht": -1.507,
+  "verschieden": 1304,
+  "zuSelten": false,
+  "parameter": {
+    "runden": 20000,
+    "lagen": 1500,
+    "mindestLagen": 30
+  }
+}

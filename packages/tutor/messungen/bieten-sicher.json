@@ -1,0 +1,17 @@
+{
+  "regel": "bieten-sicher",
+  "runden": 20000,
+  "vorkommen": 159176,
+  "lagen": 1500,
+  "punkte": 0.225,
+  "fehler": 0.042,
+  "folgt": -0.059,
+  "widerspricht": -0.285,
+  "verschieden": 1044,
+  "zuSelten": false,
+  "parameter": {
+    "runden": 20000,
+    "lagen": 1500,
+    "mindestLagen": 30
+  }
+}

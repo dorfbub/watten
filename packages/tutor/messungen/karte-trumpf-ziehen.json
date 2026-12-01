@@ -1,0 +1,17 @@
+{
+  "regel": "karte-trumpf-ziehen",
+  "runden": 20000,
+  "vorkommen": 8719,
+  "lagen": 1500,
+  "punkte": 0.103,
+  "fehler": 0.083,
+  "folgt": 1.421,
+  "widerspricht": 1.318,
+  "verschieden": 545,
+  "zuSelten": false,
+  "parameter": {
+    "runden": 20000,
+    "lagen": 1500,
+    "mindestLagen": 30
+  }
+}
