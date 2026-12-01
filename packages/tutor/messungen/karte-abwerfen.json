@@ -1,0 +1,17 @@
+{
+  "regel": "karte-abwerfen",
+  "runden": 20000,
+  "vorkommen": 16653,
+  "lagen": 1500,
+  "punkte": 0.297,
+  "fehler": 0.039,
+  "folgt": -2.018,
+  "widerspricht": -2.315,
+  "verschieden": 101,
+  "zuSelten": false,
+  "parameter": {
+    "runden": 20000,
+    "lagen": 1500,
+    "mindestLagen": 30
+  }
+}

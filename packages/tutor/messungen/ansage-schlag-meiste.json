@@ -1,0 +1,17 @@
+{
+  "regel": "ansage-schlag-meiste",
+  "runden": 20000,
+  "vorkommen": 14313,
+  "lagen": 1500,
+  "punkte": 0.885,
+  "fehler": 0.115,
+  "folgt": -0.067,
+  "widerspricht": -0.952,
+  "verschieden": 990,
+  "zuSelten": false,
+  "parameter": {
+    "runden": 20000,
+    "lagen": 1500,
+    "mindestLagen": 30
+  }
+}

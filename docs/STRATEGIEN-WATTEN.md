@@ -5,8 +5,8 @@ ordentlicher Spieler im **Südtiroler Blindwatten** in welcher Lage tut und waru
 (`ansage-schlag-meiste` …) stehen genauso im Code (`packages/bots/src/normalBot.ts`); W16 übernimmt
 sie in den Trainer und ersetzt damit das Schafkopf-Dokument `STRATEGIEN.md`.
 
-Stand: W10, 30.11.2026. Die Regeln sind hergeleitet, nicht gemessen. Messen (welche Regel wie viel
-bringt) gehört zu W11/W16, wie beim Schafkopf (T4).
+Stand: W18, 01.12.2026. Die Regeln sind hergeleitet und seit W18 gemessen (wie T4 im Schafkopf):
+siehe „Messung der Faustregeln“. Zwei Regeln schaden nach der Messung, zwei ließen sich nicht messen.
 
 ## Quellen und Lage
 
@@ -84,6 +84,72 @@ schätzen nur nach dem Stichstand und ihren Assen.
 - **`blind-hoch`** – _Sonst die höchste Karte legen._ Ohne Wissen ist eine hohe Karte (Ass, König)
   die beste Wette; Karten des Rangs, der im offenen ersten Stich gewonnen hat, sind vermutlich
   Schläge und damit stärker.
+
+## Messung der Faustregeln (W18)
+
+Wie viele Punkte bringt es im Schnitt, einer Regel in einer Lage zu folgen, statt die beste andere
+Möglichkeit zu nehmen? Gemessen wie T4 im Schafkopf (Code: `packages/tutor/scripts/messen.ts`).
+
+### Verfahren
+
+1. Alle vier Sitze spielen **„Normal“** (Runde _i_: Seed `[i, 31, 7, 1]`, Geber _i_ mod 4, Bots
+   Seed 2000 + 4_i_ + Sitz). Der Spielstand zu Beginn wird über die Runden gestreut
+   (`[7i mod 15, (11i + 3) mod 15]`), damit auch gestrichene Teams und die Vier vorkommen.
+   Regelsatz: Standard (Südtirol).
+2. Bei jeder Entscheidung wird geprüft, welche Regeln greifen (`ruleHits`), und das gezählt.
+3. Beim **ersten Vorkommen je Regel, Sitz und Runde** wird die Runde zweimal von vorn gespielt,
+   mit denselben Karten und Bots, nur an dieser Stelle verschieden:
+   - Arm **folgt**: die Möglichkeit, für die die Regel spricht und die der Trainer (`advise`,
+     Suche mit 160 Verteilungen) am höchsten bewertet;
+   - Arm **widerspricht**: die höchstbewertete Möglichkeit, für die die Regel _nicht_ spricht.
+     Danach spielt wieder „Normal“. Das Maß sind die Punkte des eigenen Teams am Rundenende
+     (gewonnen +Wert, verloren −Wert).
+4. **Wert** = Mittel von (folgt − widerspricht) über die Lagen; **Fehler** = Standardfehler. Je
+   Regel höchstens 1500 Lagen aus 20 000 Runden; unter 30 Lagen „zu selten“. „Nützlich“ bzw.
+   „schadet“ heißt: mehr als zwei Standardfehler über bzw. unter null.
+
+Befehl: `TUTOR_MESSEN=1 npx vitest run packages/tutor/test/messen.test.ts` (rund 4 Minuten auf
+einem Kern), danach `TUTOR_MESSEN_ZUSAMMEN=1 …` für die Tabelle. Rohdaten in
+`packages/tutor/messungen/`.
+
+### Ergebnis (Stand 01.12.2026, 20 000 Runden)
+
+| Regel                    | Wert (Punkte) | ± Fehler | Lagen | Vorkommen je Runde | Urteil                |
+| ------------------------ | ------------: | -------: | ----: | -----------------: | --------------------- |
+| `bieten-vier`            |         2,021 |    0,103 |  1500 |              0,267 | nützlich              |
+| `ansage-schlag-meiste`   |         0,885 |    0,115 |  1500 |              0,716 | nützlich              |
+| `ansage-trumpf-rechter`  |         0,813 |    0,111 |  1500 |              1,000 | nützlich              |
+| `karte-billig-stechen`   |         0,673 |    0,075 |  1500 |              1,675 | nützlich              |
+| `bieten-halten-schwelle` |         0,355 |    0,054 |  1500 |              0,912 | nützlich              |
+| `karte-abwerfen`         |         0,297 |    0,039 |  1500 |              0,833 | nützlich              |
+| `bieten-sicher`          |         0,225 |    0,042 |  1500 |              7,959 | nützlich              |
+| `karte-partner-vorn`     |         0,116 |    0,044 |  1500 |              1,380 | nützlich              |
+| `karte-trumpf-ziehen`    |         0,103 |    0,083 |  1500 |              0,436 | kein messbarer Nutzen |
+| `karte-heimholen`        |         0,055 |    0,006 |  1500 |              0,191 | nützlich              |
+| `blind-partner-gelegt`   |        −0,051 |    0,063 |  1500 |              3,849 | kein messbarer Nutzen |
+| `karte-partnerstich`     |        −0,182 |    0,051 |  1500 |              0,628 | schadet               |
+| `blind-hoch`             |        −0,183 |    0,071 |  1500 |              3,242 | schadet               |
+| `ansage-schlagtausch`    |             – |        – |     0 |              0,000 | zu selten             |
+| `ansage-schoenere`       |             – |        – |     0 |              0,072 | zu selten             |
+
+### Einordnung
+
+- **Am meisten bringen** die Vier (rund 2 Punkte je Lage: wer sie gegen die Schwelle ablehnt oder
+  hält, verschenkt viel), die Ansage nach den meisten Karten und nach dem eigenen Rechten (je
+  über 0,8 Punkte) und das billige Stechen.
+- **`karte-partnerstich` schadet** (−0,18 ± 0,05): Den zweiten Stich dem blinden Partner zu
+  überlassen, kostet gegen „Normal“-Gegner im Schnitt Punkte. Der Blinde lernt aus dem offenen
+  ersten Stich offenbar weniger, als die Regel annimmt.
+- **`blind-hoch` schadet** (−0,18 ± 0,07): Als Blinder einfach die höchste Karte zu legen, ist
+  schlechter als die beste Alternative der Suche – die nutzt, was der offene erste Stich über
+  Schlag und Trumpf verrät.
+- **Kein messbarer Nutzen:** `karte-trumpf-ziehen` und `blind-partner-gelegt`.
+- **Nicht messbar:** `ansage-schoenere` und `ansage-schlagtausch`. Der Trainer rechnet bei
+  Schönere und Schlagtausch nicht (nur Faustregel), es gibt also keine bewertete Alternative;
+  „Normal“ schlägt zudem nie einen Schlagtausch vor, daher kommt die Frage nie vor.
+- Einschränkungen wie bei T4: Mitspieler spielen „Normal“, nicht wie Menschen. Regeln, die „Normal“
+  selbst beschreiben, zeigen vor allem, was ein Abweichen kostet. Max nutzt die Werte noch nicht
+  (er ordnet Regeln nicht nach Wert und begründet weiter auch mit den zwei schädlichen Regeln).
 
 ## Bot „Stark“ (W11)
 

@@ -1,0 +1,17 @@
+{
+  "regel": "karte-billig-stechen",
+  "runden": 20000,
+  "vorkommen": 33492,
+  "lagen": 1500,
+  "punkte": 0.673,
+  "fehler": 0.075,
+  "folgt": 0.359,
+  "widerspricht": -0.313,
+  "verschieden": 433,
+  "zuSelten": false,
+  "parameter": {
+    "runden": 20000,
+    "lagen": 1500,
+    "mindestLagen": 30
+  }
+}

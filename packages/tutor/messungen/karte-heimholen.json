@@ -1,0 +1,17 @@
+{
+  "regel": "karte-heimholen",
+  "runden": 20000,
+  "vorkommen": 3810,
+  "lagen": 1500,
+  "punkte": 0.055,
+  "fehler": 0.006,
+  "folgt": 3.525,
+  "widerspricht": 3.469,
+  "verschieden": 75,
+  "zuSelten": false,
+  "parameter": {
+    "runden": 20000,
+    "lagen": 1500,
+    "mindestLagen": 30
+  }
+}

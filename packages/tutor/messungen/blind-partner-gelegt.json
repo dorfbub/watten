@@ -1,0 +1,17 @@
+{
+  "regel": "blind-partner-gelegt",
+  "runden": 20000,
+  "vorkommen": 76976,
+  "lagen": 1500,
+  "punkte": -0.051,
+  "fehler": 0.063,
+  "folgt": -0.184,
+  "widerspricht": -0.133,
+  "verschieden": 276,
+  "zuSelten": false,
+  "parameter": {
+    "runden": 20000,
+    "lagen": 1500,
+    "mindestLagen": 30
+  }
+}

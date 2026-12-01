@@ -1,0 +1,17 @@
+{
+  "regel": "ansage-schoenere",
+  "runden": 20000,
+  "vorkommen": 1436,
+  "lagen": 0,
+  "punkte": null,
+  "fehler": null,
+  "folgt": null,
+  "widerspricht": null,
+  "verschieden": 0,
+  "zuSelten": true,
+  "parameter": {
+    "runden": 20000,
+    "lagen": 1500,
+    "mindestLagen": 30
+  }
+}
